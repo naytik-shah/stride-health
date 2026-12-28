@@ -137,7 +137,7 @@ Do these in order. Names of buttons may be a little different on the websites. *
 
 ### B. GitHub (your code)
 
-1. Go to https://github.com, sign in, and click **New repository**. Name it `setbolo`. Do not add a README there.
+1. Go to https://github.com, sign in, and click **New repository**. Name it `setbolo`. Do not add a README there. Choose **Private** for now: git saves your email address with every commit, so in a public project anyone can see it. Decide before you make it public.
 2. Check that your key file is ignored. This must print `.env.local`:
    ```bash
    cd /Users/naytikshah/setbolo && git check-ignore .env.local
