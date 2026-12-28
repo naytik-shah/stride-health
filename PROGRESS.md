@@ -2,7 +2,7 @@
 
 | # | Feature | Status | Notes |
 |---|---|---|---|
-| A1 | Sign-in | working | Email and password tested in the local version. Sample account not started yet |
+| A1 | Sign-in | working | Email and password, tested in the local version. Sample account works too |
 | A2 | Speak your sets | working | Real Sarvam calls tested with a computer voice. Not tested in a real gym |
 | A3 | Type your sets | working | Same box as voice, plus steppers that need no AI |
 | A4 | Review before saving | working | Review panel; missing numbers are yellow and block saving |
