@@ -33,7 +33,7 @@ export interface DraftExercise {
 
 export type LastSets = Record<string, { finished_at: string; sets: SavedSet[] }>;
 
-export function setProblem(set: DraftSet): "reps" | "weight" | null {
+export function whatIsMissing(set: DraftSet): "reps" | "weight" | null {
   if (set.reps === null || !Number.isInteger(set.reps) || set.reps < 1 || set.reps > 1000) return "reps";
   if (!set.bodyweight && (set.weight === null || !(set.weight >= 0 && set.weight <= 2000))) return "weight";
   return null;

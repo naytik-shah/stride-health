@@ -1,0 +1,84 @@
+/* THE THEME FILE. Every colour, font and size used in the app is set here.
+   Change a value here and the whole app changes. No screen has its own colours.
+
+   The idea: a gym floor. Grey rubber floor, white mats that run edge to edge, black iron text,
+   and the colours of competition plates used as signals:
+   blue = lifting, green = food, yellow = needs your attention, red = the mic is live (or deleting). */
+
+@import "@fontsource-variable/anek-latin/wdth.css";
+@import "@fontsource-variable/anek-devanagari/wdth.css";
+
+:root {
+  /* Surfaces */
+  --floor: #e4e8ed;
+  --mat: #ffffff;
+  --line: #c3cbd6;
+
+  /* Text */
+  --iron: #121a28;
+  --iron-soft: #4c586b;
+
+  /* Signals */
+  --lift: #1443b8;
+  --lift-wash: #e2eafb;
+  --food: #08653a;
+  --food-wash: #dcf1e5;
+  --flag: #ffc62b;
+  --flag-wash: #fff0c2;
+  --live: #c40d2c;
+  --live-wash: #fde4e8;
+  --on-colour: #ffffff;
+
+  /* Fonts. Anek has both English and Hindi letters, made to match. */
+  --font-words: "Anek Latin Variable", "Anek Devanagari Variable", system-ui, sans-serif;
+
+  /* Letter sizes */
+  --size-small: 1rem;
+  --size-body: 1.125rem;
+  --size-title: 1.5rem;
+  --size-number: 2.75rem;
+  --size-giant: 7.5rem;
+
+  /* Shapes and spacing */
+  --corner: 0.625rem;
+  --edge: 1rem; /* space between content and the side of the screen */
+  --tap: 3rem; /* 48 px: the smallest thing a finger has to hit */
+  --nav-height: 4rem;
+  --page-width: 30rem;
+}
+
+/* Makes the values above usable as Tailwind classes: bg-lift, text-iron-soft, rounded-corner ... */
+@theme inline {
+  --color-floor: var(--floor);
+  --color-mat: var(--mat);
+  --color-line: var(--line);
+  --color-iron: var(--iron);
+  --color-iron-soft: var(--iron-soft);
+  --color-lift: var(--lift);
+  --color-lift-wash: var(--lift-wash);
+  --color-food: var(--food);
+  --color-food-wash: var(--food-wash);
+  --color-flag: var(--flag);
+  --color-flag-wash: var(--flag-wash);
+  --color-live: var(--live);
+  --color-live-wash: var(--live-wash);
+  --color-on-colour: var(--on-colour);
+
+  --font-sans: var(--font-words);
+  --text-small: var(--size-small);
+  --text-small--line-height: 1.35;
+  --text-body: var(--size-body);
+  --text-body--line-height: 1.4;
+  --text-title: var(--size-title);
+  --text-title--line-height: 1.15;
+  --text-number: var(--size-number);
+  --text-number--line-height: 1;
+  --text-giant: var(--size-giant);
+  --text-giant--line-height: 0.8;
+
+  --radius-corner: var(--corner);
+  --spacing-edge: var(--edge);
+  --spacing-tap: var(--tap);
+  --spacing-nav: var(--nav-height);
+  --container-page: var(--page-width);
+}

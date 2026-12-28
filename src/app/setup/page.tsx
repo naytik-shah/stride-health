@@ -1,0 +1,17 @@
+import type { Metadata } from "next";
+import { SetupForm } from "@/components/app/setup-form";
+import { requireUser } from "@/lib/data";
+
+export const metadata: Metadata = { title: "Set up" };
+export const dynamic = "force-dynamic";
+
+export default async function Setup() {
+  await requireUser();
+  return (
+    <main className="mx-auto min-h-dvh max-w-page bg-mat px-edge pt-6 pb-8">
+      <h1 className="text-title">Your goals</h1>
+      <p className="mb-5 text-iron-soft">Fill what you know. You can change everything later in Settings.</p>
+      <SetupForm />
+    </main>
+  );
+}
