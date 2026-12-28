@@ -16,6 +16,7 @@ import { isCounted, MEAL_KINDS, MEAL_LABEL, totals, type FoodItem, type Meal, ty
 import { dataUrlToBlob, shrinkPhoto } from "@/lib/photo";
 import { cn } from "@/lib/utils";
 import { ItemRow } from "./item-row";
+import { RepeatMeal } from "./repeat-meal";
 
 const draftSchema = z.object({
   id: z.uuid(),
@@ -35,13 +36,13 @@ export type MealDraft = z.infer<typeof draftSchema>;
 const blank = (): MealDraft => ({ id: crypto.randomUUID(), kind: null, eatenAt: null, note: "", photo: null, photoId: crypto.randomUUID(), photoPath: null, items: [] });
 const fromMeal = (m: Meal): MealDraft => ({ ...blank(), id: m.id, kind: m.kind, eatenAt: new Date(m.eaten_at).toISOString(), note: m.note, photoPath: m.photo_path, items: m.items });
 
-export function MealForm({ userId, kindNow, meal, photoUrl, backTo, children }: {
-  userId: string; kindNow: MealKind; meal?: Meal; photoUrl?: string | null; backTo?: string; children?: React.ReactNode;
+export function MealForm({ userId, kindNow, meal, photoUrl, backTo, repeat }: {
+  userId: string; kindNow: MealKind; meal?: Meal; photoUrl?: string | null; backTo?: string; repeat?: { recent: Meal[]; yesterday: Meal[] };
 }) {
   const [stored, setStored, ready] = useDraft<MealDraft>(`setbolo:meal:${meal?.id ?? "new"}:${userId}`, (v) => draftSchema.safeParse(v).data ?? null);
   const [start] = useState(() => (meal ? fromMeal(meal) : null));
   const [fresh, setFresh] = useState<MealDraft | null>(null);
-  const [saved, setSaved] = useState<string | null>(null);
+  const [saved, setSaved] = useState<{ words: string; undo?: string } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [photoProblem, setPhotoProblem] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -105,7 +106,7 @@ export function MealForm({ userId, kindNow, meal, photoUrl, backTo, children }: 
         setStored(null);
         if (backTo) return router.push(backTo);
         setFresh(blank());
-        setSaved(isCounted({ items }) ? `${MEAL_LABEL[kind]} saved, about ${Math.round(sum.protein)} g protein.` : `${MEAL_LABEL[kind]} saved. It is not counted yet.`);
+        setSaved({ words: isCounted({ items }) ? `${MEAL_LABEL[kind]} saved, about ${Math.round(sum.protein)} g protein.` : `${MEAL_LABEL[kind]} saved. It is not counted yet.` });
         scrollTo({ top: 0 });
         router.refresh();
       } catch (error) {
@@ -116,15 +117,40 @@ export function MealForm({ userId, kindNow, meal, photoUrl, backTo, children }: 
     });
   };
 
+  // One tap on an old meal: the same foods are saved again as a new meal. No AI is used.
+  const again = (id: string, foods: FoodItem[]) => {
+    if (sending.current) return;
+    sending.current = true;
+    setProblem(null);
+    startSaving(async () => {
+      const result = await trySave(() => saveMeal({ id, kind, note: "", photo_path: null, items: foods, eaten_at: new Date().toISOString() }));
+      sending.current = false;
+      if (!result.ok) return setProblem(result.message);
+      setStored(null);
+      setFresh(blank());
+      setSaved({ words: `${MEAL_LABEL[kind]} saved, about ${Math.round(totals(foods).protein)} g protein.`, undo: id });
+      scrollTo({ top: 0 });
+      router.refresh();
+    });
+  };
+  const undo = (id: string) => startSaving(async () => {
+    const result = await trySave(() => deleteMeal(id));
+    if (!result.ok) return setProblem(result.message.startsWith("Not saved") ? "Not removed: the internet dropped. Try again." : result.message);
+    setSaved(null);
+    router.refresh();
+  });
+
   if (!ready) return <div role="status" className="mat text-title font-bold text-iron-soft">Opening</div>;
 
   if (saved)
     return (
       <section className="mat py-8">
         <span className="grid size-19 place-items-center rounded-full bg-food text-on-colour ring-4 ring-inset ring-on-colour/35"><CheckIcon className="size-9" /></span>
-        <p role="status" className="mt-4 text-title font-bold">{saved}</p>
+        <p role="status" className="mt-4 text-title font-bold">{saved.words}</p>
         <Button asChild size="big" wide className="mt-5"><Link href="/today">Go to Today</Link></Button>
-        <Button variant="quiet" wide className="mt-2" onClick={() => setSaved(null)}>Log another meal</Button>
+        {problem && <Notice className="mt-3">{problem}</Notice>}
+        {saved.undo && <Button variant="line" wide className="mt-2" disabled={busy} onClick={() => undo(saved.undo!)}>{busy ? "Removing" : "Undo"}</Button>}
+        <Button variant="quiet" wide className="mt-2" onClick={() => { setProblem(null); setSaved(null); }}>Log another meal</Button>
       </section>
     );
 
@@ -162,7 +188,7 @@ export function MealForm({ userId, kindNow, meal, photoUrl, backTo, children }: 
         {photoProblem && <Notice className="mt-3">{photoProblem}</Notice>}
       </section>
 
-      {!hasSomething && children}
+      {!hasSomething && repeat && <RepeatMeal kind={kind} repeat={repeat} busy={busy} problem={problem} onPick={again} />}
 
       {(hasSomething || meal) && (
         <section className="mat mt-2">

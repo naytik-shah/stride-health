@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { DumbbellIcon, UtensilsIcon } from "lucide-react";
 import Link from "next/link";
+import { GroupNews } from "@/components/app/group-news";
+import { ListenToday } from "@/components/app/listen-today";
 import { MealList, WorkoutList } from "@/components/app/day-parts";
 import { SendToTrainer } from "@/components/app/send-to-trainer";
+import { SupplementTicks } from "@/components/app/supplements";
 import { TopBar } from "@/components/app/top-bar";
-import { getDay, getProfile, requireUser, today, type Profile } from "@/lib/data";
+import { getDay, getProfile, groupEvents, listSupplements, myGroup, requireUser, today, type Profile } from "@/lib/data";
 import { proteinLeft, totals } from "@/lib/logic/food";
 import { shortDay } from "@/lib/logic/time";
 
@@ -13,7 +16,9 @@ export const metadata: Metadata = { title: "Today" };
 export default async function TodayPage() {
   await requireUser();
   const [profile, now] = await Promise.all([getProfile(), today()]);
-  const view = await getDay(now.day);
+  const [view, supplements, group] = await Promise.all([getDay(now.day), profile.supplements_on ? listSupplements(now.day) : [], myGroup()]);
+  const news = group ? await groupEvents() : [];
+  const empty = !view.meals.length && !view.workouts.length;
   const uncounted = view.meals.filter((m) => !m.items.some((i) => i.protein_g !== null)).length;
   return (
     <>
@@ -25,6 +30,7 @@ export default async function TodayPage() {
         <Link href="/food" className="flex min-h-24 flex-col justify-between bg-food p-edge text-title font-bold text-on-colour active:opacity-90"><UtensilsIcon aria-hidden className="size-7" />Log a meal</Link>
       </div>
 
+      {supplements.length > 0 && <SupplementTicks list={supplements} clock={now.clock} />}
       <section className="mat">
         <h2 className="text-title">Meals</h2>
         {view.meals.length ? <MealList view={view} zone={now.zone} edit /> : <p className="mt-1 text-iron-soft">Nothing yet. Log a meal by speaking, typing or taking a photo.</p>}
@@ -34,8 +40,10 @@ export default async function TodayPage() {
         {view.workouts.length ? <WorkoutList view={view} zone={now.zone} /> : <p className="mt-1 text-iron-soft">Nothing yet. Your sets show here after you complete a session.</p>}
       </section>
       <section className="mat mt-2">
-        <SendToTrainer day={now.day} trainer={profile.trainer_name} empty={!view.meals.length && !view.workouts.length} />
+        <SendToTrainer day={now.day} trainer={profile.trainer_name} empty={empty} />
+        {!empty && <ListenToday />}
       </section>
+      {group && <GroupNews name={group.name} news={news} zone={now.zone} day={now.day} />}
     </>
   );
 }

@@ -5,13 +5,10 @@ export interface Supplement {
   taken: boolean;
 }
 
-/** Due = its time has come today and it is not ticked yet. */
+/** `now`: its time has come today, or it is already ticked. The order never changes, so nothing jumps under the finger. */
 export function sortSupplements(list: Supplement[], clock: string) {
   const byTime = [...list].sort((a, b) => a.at_time.localeCompare(b.at_time) || a.name.localeCompare(b.name));
-  const now = clock.slice(0, 5);
-  return {
-    due: byTime.filter((s) => !s.taken && s.at_time.slice(0, 5) <= now),
-    taken: byTime.filter((s) => s.taken),
-    later: byTime.filter((s) => !s.taken && s.at_time.slice(0, 5) > now),
-  };
+  const time = clock.slice(0, 5);
+  const isNow = (s: Supplement) => s.taken || s.at_time.slice(0, 5) <= time;
+  return { now: byTime.filter(isNow), later: byTime.filter((s) => !isNow(s)) };
 }

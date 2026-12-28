@@ -247,9 +247,10 @@ Photos and details: https://x.test/d/abc`);
 });
 
 describe("supplements", () => {
-  it("shows only what is due now", () => {
+  it("shows what is due or ticked, in time order, and keeps the rest for later", () => {
     const s = (name: string, at_time: string, taken = false) => ({ id: name, name, at_time, taken });
     const out = sortSupplements([s("Later", "21:00:00"), s("Now", "09:00:00"), s("Done", "08:00:00", true)], "09:00");
-    expect([out.due, out.taken, out.later].map((l) => l.map((x) => x.name))).toEqual([["Now"], ["Done"], ["Later"]]);
+    expect(out.now.map((x) => x.name)).toEqual(["Done", "Now"]);
+    expect(out.later.map((x) => x.name)).toEqual(["Later"]);
   });
 });

@@ -14,9 +14,9 @@
 | A10 | Own goals | working | Protein and optional calories on Today |
 | A11 | Send today to trainer | working | Opens wa.me with the message. A link made on localhost only opens on this Mac until the app is online |
 | A12 | History | working | Month calendar and day view |
-| B1 | Listen to today | not started | |
-| B2 | Friend group | not started | |
-| B3 | Weekly recap | not started | |
-| B4 | Supplements | not started | |
-| B5 | Repeat a meal | not started | |
+| B1 | Listen to today | working | Hindi and English. Saved, so playing it again costs nothing |
+| B2 | Friend group | working | Create, join with a code, see finished workouts, leave |
+| B3 | Weekly recap | working | On the History screen |
+| B4 | Supplements | working | Off by default |
+| B5 | Repeat a meal | working | Same as yesterday, or one tap on a recent meal, with Undo |
 | B6 | Photo suggestions | not started | |

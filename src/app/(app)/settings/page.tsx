@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
 import { signOut } from "@/app/actions";
+import { GroupSettings } from "@/components/app/group-settings";
 import { DeleteEverything, ProfileForm, StopLinks } from "@/components/app/settings-forms";
+import { SupplementSettings } from "@/components/app/supplements";
 import { TopBar } from "@/components/app/top-bar";
 import { Button } from "@/components/ui/button";
-import { getProfile, openShareLinks, requireUser } from "@/lib/data";
+import { getProfile, listSupplements, myGroup, openShareLinks, requireUser, today } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
   const user = await requireUser();
-  const [profile, links] = await Promise.all([getProfile(), openShareLinks()]);
+  const [profile, links, group, supplements] = await Promise.all([getProfile(), openShareLinks(), myGroup(), today().then(({ day }) => listSupplements(day))]);
   return (
     <>
       <TopBar title="Settings" back="/today" settings={false} note={user.email ?? "Sample account"} />
@@ -20,6 +22,13 @@ export default async function SettingsPage() {
       <section className="mat mt-2">
         <h2 className="text-title">Trainer links</h2>
         <StopLinks count={links.length} />
+      </section>
+      <section className="mat mt-2">
+        <h2 className="text-title">Friend group</h2>
+        <GroupSettings group={group} />
+      </section>
+      <section className="mat mt-2">
+        <SupplementSettings on={profile.supplements_on} list={supplements} />
       </section>
       <section className="mat mt-2 space-y-3">
         <h2 className="text-title">Your data</h2>

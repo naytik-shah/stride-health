@@ -156,6 +156,62 @@ export async function stopShareLinks(): Promise<Result> {
   return act(() => data.stopShareLinks());
 }
 
+// ---------- Supplements ----------
+
+export async function setSupplementsOn(on: boolean): Promise<Result> {
+  return act(async () => { await data.updateProfile({ supplements_on: on === true }); });
+}
+
+export async function addSupplement(form: { name: string; time: string }): Promise<Result> {
+  return act(async () => {
+    const input = z.object({ name: z.string().trim().min(1).max(60), time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/) }).safeParse(form);
+    if (!input.success) return fail("Give it a name and a time.");
+    if ((await data.listSupplements((await data.today()).day)).length >= 20) return fail("You can keep up to 20 supplements. Remove one first.");
+    await data.addSupplement(input.data.name, input.data.time);
+  });
+}
+
+export async function removeSupplement(id: string): Promise<Result> {
+  return act(() => data.removeSupplement(z.uuid().parse(id)));
+}
+
+export async function tickSupplement(id: string, taken: boolean): Promise<Result> {
+  return act(() => data.tickSupplement(z.uuid().parse(id), taken === true));
+}
+
+// ---------- Friend group ----------
+
+export async function createGroup(name: string): Promise<Result> {
+  return act(async () => {
+    const input = z.string().trim().min(1).max(40).safeParse(name);
+    if (!input.success) return fail("Give the group a name, up to 40 letters.");
+    return groupStep(() => data.createGroup(input.data));
+  });
+}
+
+export async function joinGroup(code: string): Promise<Result> {
+  return act(async () => {
+    const clean = String(code).toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (clean.length !== 8) return fail("The code has 8 letters and numbers. Check it with your friend.");
+    return groupStep(() => data.joinGroup(clean));
+  });
+}
+
+export async function leaveGroup(): Promise<Result> {
+  return act(() => data.leaveGroup());
+}
+
+async function groupStep(step: () => Promise<unknown>): Promise<Fail | void> {
+  try {
+    await step();
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "";
+    if (reason.includes("group_not_found")) return fail("No group has this code. Check it with your friend.");
+    if (reason.includes("already_in_group")) return fail("You are already in a group. Leave it first.");
+    throw error;
+  }
+}
+
 // ---------- Everything ----------
 
 export async function deleteEverything(): Promise<Fail> {
