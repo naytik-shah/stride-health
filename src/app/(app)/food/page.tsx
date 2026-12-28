@@ -12,7 +12,7 @@ export default async function FoodPage() {
   return (
     <>
       <TopBar title="Log a meal" colour="food" />
-      <MealForm userId={user.id} kindNow={mealKindAt(clock)} repeat={repeat} />
+      <MealForm suggest={process.env.PHOTO_SUGGESTIONS === "on"} userId={user.id} kindNow={mealKindAt(clock)} repeat={repeat} />
     </>
   );
 }

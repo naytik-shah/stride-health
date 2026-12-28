@@ -10,7 +10,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "voice-test": "node --env-file=.env.local --conditions=react-server --import tsx scripts/voice-test.ts"
+    "voice-test": "node --env-file=.env.local --conditions=react-server --import tsx scripts/voice-test.ts",
+    "photo-test": "node --env-file=.env.local --conditions=react-server --import tsx scripts/photo-test.ts"
   },
   "dependencies": {
     "@fontsource-variable/anek-devanagari": "^6.0.0",

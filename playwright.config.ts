@@ -26,6 +26,7 @@ export default defineConfig({
     timeout: 120_000,
     env: {
       NEXT_DIST_DIR: ".next-e2e", LOCAL_DATA_DIR: ".local-data/e2e",
+      PHOTO_SUGGESTIONS: "on",
       // Empty on purpose: no test can ever spend credits or touch a real database.
       SARVAM_API_KEY: "", NEXT_PUBLIC_SUPABASE_URL: "", NEXT_PUBLIC_SUPABASE_ANON_KEY: "", SUPABASE_SERVICE_ROLE_KEY: "",
     },

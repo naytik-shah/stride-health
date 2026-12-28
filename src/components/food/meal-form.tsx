@@ -16,6 +16,7 @@ import { isCounted, MEAL_KINDS, MEAL_LABEL, totals, type FoodItem, type Meal, ty
 import { dataUrlToBlob, shrinkPhoto } from "@/lib/photo";
 import { cn } from "@/lib/utils";
 import { ItemRow } from "./item-row";
+import { PhotoSuggest } from "./photo-suggest";
 import { RepeatMeal } from "./repeat-meal";
 
 const draftSchema = z.object({
@@ -36,8 +37,8 @@ export type MealDraft = z.infer<typeof draftSchema>;
 const blank = (): MealDraft => ({ id: crypto.randomUUID(), kind: null, eatenAt: null, note: "", photo: null, photoId: crypto.randomUUID(), photoPath: null, items: [] });
 const fromMeal = (m: Meal): MealDraft => ({ ...blank(), id: m.id, kind: m.kind, eatenAt: new Date(m.eaten_at).toISOString(), note: m.note, photoPath: m.photo_path, items: m.items });
 
-export function MealForm({ userId, kindNow, meal, photoUrl, backTo, repeat }: {
-  userId: string; kindNow: MealKind; meal?: Meal; photoUrl?: string | null; backTo?: string; repeat?: { recent: Meal[]; yesterday: Meal[] };
+export function MealForm({ userId, kindNow, meal, photoUrl, backTo, repeat, suggest }: {
+  userId: string; kindNow: MealKind; meal?: Meal; photoUrl?: string | null; backTo?: string; repeat?: { recent: Meal[]; yesterday: Meal[] }; suggest?: boolean;
 }) {
   const [stored, setStored, ready] = useDraft<MealDraft>(`setbolo:meal:${meal?.id ?? "new"}:${userId}`, (v) => draftSchema.safeParse(v).data ?? null);
   const [start] = useState(() => (meal ? fromMeal(meal) : null));
@@ -178,6 +179,7 @@ export function MealForm({ userId, kindNow, meal, photoUrl, backTo, repeat }: {
               <Button variant="quiet" className="px-1" onClick={() => gallery.current?.click()}>Change photo</Button>
               <Button variant="quiet" className="px-1" onClick={() => change({ photo: null, photoPath: null })}>Remove photo</Button>
             </div>
+            {suggest && draft?.photo && !items.length && <PhotoSuggest key={draft.photoId} photo={draft.photo} onConfirm={understand} />}
           </div>
         ) : (
           <div className="mt-3 grid grid-cols-2 gap-2">

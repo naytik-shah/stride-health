@@ -19,7 +19,7 @@ export default async function EditMeal({ params }: { params: Promise<{ id: strin
   return (
     <>
       <TopBar title="Edit meal" colour="food" back={`/history/${day}`} note={`${shortDay(day)}, ${friendlyClock(clockOf(meal.eaten_at, zone))}`} />
-      <MealForm key={meal.id} userId={user.id} kindNow={meal.kind} meal={rest} photoUrl={photoUrl} backTo={`/history/${day}`} />
+      <MealForm suggest={process.env.PHOTO_SUGGESTIONS === "on"} key={meal.id} userId={user.id} kindNow={meal.kind} meal={rest} photoUrl={photoUrl} backTo={`/history/${day}`} />
     </>
   );
 }

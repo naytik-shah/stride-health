@@ -178,3 +178,27 @@ test("B5 repeat a meal: one tap, no AI, undo", async ({ page }) => {
   await expect(page.getByText("Not saved: the internet dropped.")).toBeVisible();
   expect(ai).toBe(0);
 });
+
+test("B6 photo suggestions: the user ticks foods and gives amounts", async ({ page }) => {
+  await createAccount(page, { name: "Asha" });
+  await page.goto("/food");
+  await expect(page.getByText("Suggest foods from the photo")).toBeHidden();
+  await page.getByLabel("Choose a photo").setInputFiles({ name: "thali.png", mimeType: "image/png", buffer: await page.screenshot() });
+  await page.getByRole("button", { name: "Suggest foods from the photo" }).click(); // real route, no AI key
+  await expect(page.getByText("That did not work. Try again, or type it by hand.")).toBeVisible();
+  await fakeAi(page, "suggest-foods", { foods: ["Dal", "Roti", "Kheer"] }, 200);
+  await page.getByRole("button", { name: "Suggest foods from the photo" }).click();
+  await page.getByRole("checkbox", { name: "Dal" }).click();
+  await page.getByRole("checkbox", { name: "Roti" }).click();
+  await page.getByRole("button", { name: "Use these foods" }).click();
+  await expect(page.getByText("Write how much for each food")).toBeVisible();
+  await page.getByLabel("Dal, how much").fill("1 katori");
+  await page.getByLabel("Roti, how much").fill("2");
+  await shot(page, "58-photo-suggest", true);
+  let asked = "";
+  await fakeAi(page, "parse-meal", (body) => { asked = body; return { items: [{ name: "Dal", amount: 1, unit: "katori", grams: 150, protein_g: 8, calories: 140, assumed: false, source: "estimated" }] }; });
+  await page.getByRole("button", { name: "Use these foods" }).click();
+  await expect(page.getByText("8 g protein, 140 calories")).toBeVisible();
+  expect(asked).toContain("1 katori Dal, 2 Roti");
+  expect(asked).not.toContain("Kheer");
+});

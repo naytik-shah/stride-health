@@ -19,4 +19,4 @@
 | B3 | Weekly recap | working | On the History screen |
 | B4 | Supplements | working | Off by default |
 | B5 | Repeat a meal | working | Same as yesterday, or one tap on a recent meal, with Undo |
-| B6 | Photo suggestions | not started | |
+| B6 | Photo suggestions | partly working | Built and tested with fake answers, but switched off. Needs the PRD test on 10 real meal photos first |
