@@ -4,10 +4,11 @@ import { change, type Recap } from "@/lib/logic/week";
 export function WeekRecap({ recap }: { recap: Recap }) {
   const { thisWeek: now, lastWeek: before } = recap;
   const nothing = !now.loggedDays && !now.workouts && !before.loggedDays && !before.workouts;
+  // The week is still running, so a lower workout count is not called "less". Last week's number is shown instead.
   const rows = [
     { label: "Protein a day", value: now.protein === null ? null : `${now.protein} g`, note: change(now.protein, before.protein, "g") },
     { label: "Calories a day", value: now.calories === null ? null : now.calories.toLocaleString("en-IN"), note: change(now.calories, before.calories) },
-    { label: "Workouts done", value: String(now.workouts), note: before.workouts || before.loggedDays ? change(now.workouts, before.workouts) : null },
+    { label: "Workouts done", value: String(now.workouts), note: !before.workouts ? null : now.workouts > before.workouts ? change(now.workouts, before.workouts) : `${before.workouts} last week` },
   ];
   return (
     <section className="mat mt-2" aria-label="This week">

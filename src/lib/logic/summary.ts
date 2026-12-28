@@ -76,9 +76,10 @@ export function spokenSummary(person: SummaryPerson, data: DayData, language: "h
   else {
     const exercises = data.workouts.flatMap((w) => w.exercises);
     const sets = exercises.reduce((n, e) => n + e.sets.length, 0);
-    const title = data.workouts.map((w) => w.title).join(", ").slice(0, 60);
-    say.push(hi ? `Workout में ${title}, ${exercises.length} exercise और ${sets} set पूरे हुए।`
-      : `Your workout was ${title}, with ${exercises.length} ${exercises.length === 1 ? "exercise" : "exercises"} and ${sets} ${sets === 1 ? "set" : "sets"}.`);
+    // A session without its own name is called "Workout", which is not worth reading out.
+    const title = data.workouts.map((w) => w.title).filter((t) => t !== "Workout").join(", ").slice(0, 60);
+    say.push(hi ? `Workout में ${title ? `${title}, ` : ""}${exercises.length} exercise और ${sets} set पूरे हुए।`
+      : `Your workout ${title ? `was ${title}, with` : "had"} ${exercises.length} ${exercises.length === 1 ? "exercise" : "exercises"} and ${sets} ${sets === 1 ? "set" : "sets"}.`);
     const top = exercises.flatMap((e) => e.sets.filter((s) => !s.bodyweight && s.weight).map((s) => ({ name: e.name, s })))
       .sort((x, y) => toKg(y.s) - toKg(x.s))[0];
     if (top) {
