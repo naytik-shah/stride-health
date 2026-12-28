@@ -117,6 +117,17 @@ describe("saving", () => {
     expect((await b.select("workout_sets")).length).toBe(2);
   });
 
+  it("keeps the newest numbers when a workout is changed and saved again, but never touches another person's", async () => {
+    const id = uuid();
+    await c.rpc("save_workout", { p: workout(id) });
+    await c.rpc("save_workout", { p: workout(id, { title: "Legs", sets: [{ exercise_id: "leg_press", exercise_order: 0, set_order: 0, reps: 12, weight: 60, unit: "kg", bodyweight: false }] }) });
+    expect((await c.select<{ title: string }>("workouts", { eq: { id } })).map((w) => w.title)).toEqual(["Legs"]);
+    expect((await c.select<{ reps: number }>("workout_sets", { eq: { workout_id: id } })).map((s) => s.reps)).toEqual([12]);
+    await expect(b.rpc("save_workout", { p: workout(id) })).rejects.toThrow();
+    expect((await c.select("workout_sets", { eq: { workout_id: id } })).length).toBe(1);
+    await c.remove("workouts", { eq: { id } });
+  });
+
   it("saves nothing when one set is wrong", async () => {
     const id = uuid();
     const bad = workout(id);

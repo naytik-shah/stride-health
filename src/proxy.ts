@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { noLiveUpdates } from "@/lib/data/supabase-options";
 
 // Keeps people signed in with Supabase by refreshing their session cookie. Does nothing in the local version.
 export async function proxy(request: NextRequest) {
@@ -8,6 +9,7 @@ export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
   if (!url || !key) return response;
   const supabase = createServerClient(url, key, {
+    realtime: noLiveUpdates,
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (list) => {

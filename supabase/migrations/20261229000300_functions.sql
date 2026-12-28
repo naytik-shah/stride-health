@@ -13,9 +13,11 @@ begin
     v_id, auth.uid(),
     (select r.id from public.routines r where r.id = (p ->> 'routine_id')::uuid and r.user_id = auth.uid()),
     p ->> 'title', (p ->> 'started_at')::timestamptz, (p ->> 'finished_at')::timestamptz)
-  on conflict (id) do nothing;
-  if not found then return v_id; end if; -- already saved
+  -- Saved before (double tap, or the answer got lost)? Then the newest version wins. Never a second workout.
+  on conflict (id) do update set title = excluded.title where public.workouts.user_id = auth.uid();
+  if not found then raise exception 'not_yours'; end if;
 
+  delete from public.workout_sets where workout_id = v_id and user_id = auth.uid();
   insert into public.workout_sets
     (workout_id, user_id, exercise_id, exercise_order, set_order, reps, weight, unit, bodyweight)
   select v_id, auth.uid(), s.exercise_id, s.exercise_order, s.set_order, s.reps, s.weight, s.unit, s.bodyweight

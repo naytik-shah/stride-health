@@ -281,7 +281,8 @@ async function loadDay(db: Db, userId: string, day: Day, zone: string, link: (pa
     db, "workout_sets", "workout_id,exercise_id,exercise_order,set_order,reps,weight,unit,bodyweight", "workout_id", workouts.map((w) => w.id), userId,
     [["workout_id", "asc"], ["exercise_order", "asc"], ["set_order", "asc"]]);
   const ids = [...new Set(sets.map((s) => s.exercise_id))];
-  const names = new Map((ids.length ? await db.select<{ id: string; name: string }>("exercises", { columns: "id,name", in: { id: ids } }) : []).map((e) => [e.id, e.name]));
+  const names = new Map((ids.length ? await db.select<{ id: string; name: string; owner: string | null }>("exercises", { columns: "id,name,owner", in: { id: ids } }) : [])
+    .filter((e) => !e.owner || e.owner === userId).map((e) => [e.id, e.name]));
   const photos: Record<string, string> = {};
   await Promise.all(meals.map(async (m) => {
     const url = m.photo_path && (await link(m.photo_path));

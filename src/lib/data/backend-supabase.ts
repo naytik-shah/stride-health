@@ -3,6 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { cache } from "react";
+import { noLiveUpdates } from "./supabase-options";
 import { supabaseDb, supabaseFiles } from "./supabase-db";
 import type { Backend, SignInResult, User } from "./types";
 
@@ -12,6 +13,7 @@ const url = () => process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const personClient = cache(async (): Promise<SupabaseClient> => {
   const jar = await cookies();
   return createServerClient(url(), process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+    realtime: noLiveUpdates,
     cookies: {
       getAll: () => jar.getAll(),
       setAll: (list) => {
@@ -27,7 +29,7 @@ const personClient = cache(async (): Promise<SupabaseClient> => {
 
 /** Acts as the server and skips security rules. Never import this in browser code. */
 const serverClient = () =>
-  createClient(url(), process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
+  createClient(url(), process.env.SUPABASE_SERVICE_ROLE_KEY!, { realtime: noLiveUpdates, auth: { persistSession: false, autoRefreshToken: false } });
 
 type SupabaseUser = { id: string; email?: string; is_anonymous?: boolean };
 const toUser = (u: SupabaseUser): User => ({ id: u.id, email: u.email || null, isSample: Boolean(u.is_anonymous) });
