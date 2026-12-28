@@ -13,6 +13,7 @@ function client() {
 }
 
 // On this Mac we count every call. SARVAM_CALL_CAP (optional) stops everything at that total.
+// Only real calls are counted: the key is checked first.
 function countCall(kind: string) {
   if (process.env.NODE_ENV === "production") return;
   const file = ".local-data/sarvam-calls.log";
@@ -27,9 +28,10 @@ const once = (seconds: number) => ({ timeoutInSeconds: seconds, maxRetries: 0 })
 
 export const sarvam: AiProvider = {
   async transcribe(audio, type, keyterms) {
+    const sarvamClient = client();
     countCall("transcribe");
     const name = type.includes("mp4") || type.includes("m4a") ? "audio.m4a" : type.includes("wav") ? "audio.wav" : type.includes("ogg") ? "audio.ogg" : type.includes("mpeg") ? "audio.mp3" : "audio.webm";
-    const reply = await client().speechToText.transcribe(
+    const reply = await sarvamClient.speechToText.transcribe(
       {
         file: { data: audio, filename: name, contentType: type.split(";")[0] },
         model: env("SARVAM_STT_MODEL", "saaras:v4") as "saaras:v4",
@@ -42,8 +44,9 @@ export const sarvam: AiProvider = {
   },
 
   async askForJson(system, user, schemaName, schema) {
+    const sarvamClient = client();
     countCall(`chat:${schemaName}`);
-    const reply = await client().chat.completions(
+    const reply = await sarvamClient.chat.completions(
       {
         model: env("SARVAM_CHAT_MODEL", "sarvam-105b") as "sarvam-105b",
         messages: [{ role: "system", content: system }, { role: "user", content: user }],
@@ -61,8 +64,9 @@ export const sarvam: AiProvider = {
   },
 
   async askAboutPhoto(prompt, photo, type) {
+    const sarvamClient = client();
     countCall("photo");
-    const reply = await client().chat.completionsV2(
+    const reply = await sarvamClient.chat.completionsV2(
       {
         model: env("SARVAM_VISION_MODEL", "gemma4") as "gemma4",
         messages: [{ role: "user", content: [
@@ -80,8 +84,9 @@ export const sarvam: AiProvider = {
   },
 
   async speak(text, language) {
+    const sarvamClient = client();
     countCall("speak");
-    const reply = await client().textToSpeech.convert(
+    const reply = await sarvamClient.textToSpeech.convert(
       {
         text,
         language_code: language === "hi" ? "hi-IN" : "en-IN",

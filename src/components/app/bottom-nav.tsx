@@ -15,7 +15,7 @@ const TABS = [
 export function BottomNav() {
   const path = usePathname();
   return (
-    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 border-t bg-mat pb-[env(safe-area-inset-bottom)]">
+    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 select-none border-t bg-mat pb-[env(safe-area-inset-bottom)]">
       <ul className="mx-auto grid h-nav max-w-page grid-cols-4">
         {TABS.map(({ href, label, icon: Icon, on }) => {
           const active = path.startsWith(href);

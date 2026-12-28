@@ -7,7 +7,6 @@ const lunch = { items: [item("Dal", 2, "katori", 14, 220), item("Paneer", 100, "
 
 test("log a meal, see protein left, send to trainer, stop the link", async ({ page, browser }) => {
   await createAccount(page, { name: "Naytik", protein: "120" });
-  await shot(page, "20-today-empty", true);
   await page.goto("/food");
   await shot(page, "21-food-empty");
 
