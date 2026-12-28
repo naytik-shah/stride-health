@@ -1,4 +1,5 @@
-import type { PGlite } from "@electric-sql/pglite";
+import { readdirSync, readFileSync } from "node:fs";
+import { PGlite as PGliteDatabase, type PGlite } from "@electric-sql/pglite";
 import { beforeAll, describe, expect, it } from "vitest";
 import { localDb, openLocalDatabase } from "@/lib/data/local-db";
 import type { Db } from "@/lib/data/types";
@@ -31,6 +32,19 @@ beforeAll(async () => {
   [a, b, c] = [A, B, C].map((userId) => localDb(pg, { userId }));
   server = localDb(pg, "service");
   await a.update("profiles", { name: "Asha" }, { eq: { id: A } });
+});
+
+describe("supabase/setup-all.sql", () => {
+  it("is up to date with the migrations and runs in one go", async () => {
+    const folder = "supabase/migrations";
+    const all = readFileSync("supabase/setup-all.sql", "utf8");
+    for (const f of readdirSync(folder)) expect(all).toContain(readFileSync(`${folder}/${f}`, "utf8"));
+    const fresh = new PGliteDatabase();
+    await fresh.exec(readFileSync("supabase/local/supabase-stand-in.sql", "utf8"));
+    await fresh.exec(all);
+    expect((await fresh.query<{ n: number }>("select count(*)::int as n from public.exercises")).rows[0].n).toBe(43);
+    await fresh.close();
+  });
 });
 
 describe("security rules", () => {
