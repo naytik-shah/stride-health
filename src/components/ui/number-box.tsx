@@ -10,7 +10,7 @@ export function readNumber(text: string): number | null {
 }
 
 /** A number the user can type over. Shows yellow when a number is missing. */
-export function NumberBox({ value, onChange, label, whole = false, needed = false, className, ...props }:
+export function NumberBox({ value, onChange, label, whole = false, needed = false, className, onFocus, ...props }:
   Omit<React.ComponentProps<"input">, "value" | "onChange"> & {
     value: number | null; onChange: (value: number | null) => void; label: string; whole?: boolean; needed?: boolean;
   }) {
@@ -25,7 +25,7 @@ export function NumberBox({ value, onChange, label, whole = false, needed = fals
       aria-invalid={needed && value === null}
       value={shown}
       placeholder={needed ? "?" : ""}
-      onFocus={(e) => { setText(shown); e.target.select(); }}
+      onFocus={(e) => { setText(shown); e.target.select(); onFocus?.(e); }}
       onBlur={() => setText(null)}
       onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
       onChange={(e) => {

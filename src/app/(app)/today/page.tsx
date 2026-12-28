@@ -1,9 +1,70 @@
+import type { Metadata } from "next";
+import { DumbbellIcon, UtensilsIcon } from "lucide-react";
+import Link from "next/link";
+import { MealList, WorkoutList } from "@/components/app/day-parts";
+import { SendToTrainer } from "@/components/app/send-to-trainer";
 import { TopBar } from "@/components/app/top-bar";
-import { getDay, requireUser, today } from "@/lib/data";
+import { getDay, getProfile, requireUser, today, type Profile } from "@/lib/data";
+import { proteinLeft, totals } from "@/lib/logic/food";
+import { shortDay } from "@/lib/logic/time";
 
-export default async function Today() {
+export const metadata: Metadata = { title: "Today" };
+
+export default async function TodayPage() {
   await requireUser();
-  const { day } = await today();
-  const view = await getDay(day);
-  return <><TopBar title="Today" /><pre className="mat">{JSON.stringify(view.workouts, null, 1)}</pre></>;
+  const [profile, now] = await Promise.all([getProfile(), today()]);
+  const view = await getDay(now.day);
+  const uncounted = view.meals.filter((m) => !m.items.some((i) => i.protein_g !== null)).length;
+  return (
+    <>
+      <TopBar title="Today" note={shortDay(now.day)} />
+      <Protein profile={profile} eaten={totals(view.meals.flatMap((m) => m.items))} uncounted={uncounted} />
+
+      <div className="grid grid-cols-2">
+        <Link href="/workout" className="flex min-h-24 flex-col justify-between bg-lift p-edge text-title font-bold text-on-colour active:opacity-90"><DumbbellIcon aria-hidden className="size-7" />Log a set</Link>
+        <Link href="/food" className="flex min-h-24 flex-col justify-between bg-food p-edge text-title font-bold text-on-colour active:opacity-90"><UtensilsIcon aria-hidden className="size-7" />Log a meal</Link>
+      </div>
+
+      <section className="mat">
+        <h2 className="text-title">Meals</h2>
+        {view.meals.length ? <MealList view={view} zone={now.zone} edit /> : <p className="mt-1 text-iron-soft">Nothing yet. Log a meal by speaking, typing or taking a photo.</p>}
+      </section>
+      <section className="mat mt-2">
+        <h2 className="text-title">Workout</h2>
+        {view.workouts.length ? <WorkoutList view={view} zone={now.zone} /> : <p className="mt-1 text-iron-soft">Nothing yet. Your sets show here after you complete a session.</p>}
+      </section>
+      <section className="mat mt-2">
+        <SendToTrainer day={now.day} trainer={profile.trainer_name} empty={!view.meals.length && !view.workouts.length} />
+      </section>
+    </>
+  );
+}
+
+function Protein({ profile, eaten, uncounted }: { profile: Profile; eaten: { protein: number; calories: number }; uncounted: number }) {
+  const goal = profile.protein_goal;
+  const result = proteinLeft(goal, eaten.protein);
+  const had = Math.round(eaten.protein);
+  const big = result ? (result.left > 0 ? result.left : had) : had;
+  return (
+    <section className="mat pt-2 pb-5" aria-label="Protein today">
+      <p className="flex items-end gap-3">
+        <span className="plate-number -ml-1 pt-3 text-giant">{big}</span>
+        <span className="pb-0.5 text-title font-bold">g protein<br />{result ? (result.left > 0 ? "left today" : "eaten, goal reached") : "eaten today"}</span>
+      </p>
+      {goal ? (
+        <>
+          <div role="progressbar" aria-label="Protein eaten" aria-valuemin={0} aria-valuemax={goal} aria-valuenow={Math.min(had, goal)} className="mt-5 h-4 overflow-hidden rounded-full bg-floor">
+            <div className="h-full bg-food" style={{ width: `${Math.min(100, (had / goal) * 100)}%` }} />
+          </div>
+          <p className="mt-2">About {had} g eaten, goal {goal} g</p>
+        </>
+      ) : (
+        <p className="mt-4"><Link href="/settings" className="font-semibold underline underline-offset-4">Set a protein goal</Link> to see how much is left.</p>
+      )}
+      {profile.calorie_goal ? (
+        <p className="text-iron-soft">About {eaten.calories.toLocaleString("en-IN")} calories eaten, goal {profile.calorie_goal.toLocaleString("en-IN")}{eaten.calories < profile.calorie_goal ? `, ${(profile.calorie_goal - eaten.calories).toLocaleString("en-IN")} left` : ""}</p>
+      ) : null}
+      {uncounted > 0 && <p className="text-iron-soft">{uncounted} {uncounted === 1 ? "meal is" : "meals are"} not counted yet.</p>}
+    </section>
+  );
 }

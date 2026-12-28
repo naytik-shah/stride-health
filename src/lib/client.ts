@@ -64,6 +64,13 @@ export function writeDraft(key: string, value: unknown) {
   }
   listeners.forEach((l) => l());
 }
+/** Removes every unfinished workout, meal and text from this phone. */
+export function clearDrafts() {
+  memory.clear();
+  try {
+    for (const key of Object.keys(localStorage)) if (key.startsWith("setbolo:")) localStorage.removeItem(key);
+  } catch {}
+}
 function subscribe(listener: () => void) {
   listeners.add(listener);
   window.addEventListener("storage", listener);

@@ -111,7 +111,7 @@ export function applyMemory(items: FoodItem[], memory: MemoryRow[]): FoodItem[] 
 
 /** Values to remember for ONE unit of each corrected food. */
 export function toMemory(items: FoodItem[]): MemoryRow[] {
-  return items.filter((i) => i.source === "corrected" && i.amount && foodKey(i.name)).map((i) => {
+  return items.filter((i) => i.source === "corrected" && i.amount && foodKey(i.name) && (i.protein_g !== null || i.calories !== null)).map((i) => {
     const per = (n: number | null) => (n === null ? null : n / i.amount!);
     return { food_key: foodKey(i.name), unit: cleanUnit(i.unit), name: i.name, grams: per(i.grams), protein_g: per(i.protein_g), calories: per(i.calories) };
   });
@@ -136,6 +136,7 @@ export function mealFromMemory(text: string, memory: MemoryRow[]): FoodItem[] | 
     if (!amount) return null;
     const rest = words.slice(1);
     const row = memory.find((m) => {
+      if (m.protein_g === null || m.calories === null) return false; // half-known foods still need the AI
       const said = foodKey(rest.join(" "));
       if (m.unit && rest.length > 1 && cleanUnit(rest[0]) === m.unit) return foodKey(rest.slice(1).join(" ")) === m.food_key;
       return !m.unit && said === m.food_key;
@@ -146,13 +147,16 @@ export function mealFromMemory(text: string, memory: MemoryRow[]): FoodItem[] | 
   return items;
 }
 
+const MANY: Record<string, string> = { slice: "slices", scoop: "scoops", glass: "glasses", cup: "cups", plate: "plates", bowl: "bowls" };
+
 /** "2 katori dal", "100 g paneer", "4 eggs", or just "dal" when the amount was only assumed. */
 export function describeItem(item: FoodItem): string {
   const name = item.name.charAt(0).toLowerCase() + item.name.slice(1);
   if (item.assumed || !item.amount) return name;
   const unit = cleanUnit(item.unit);
+  const many = item.amount > 1;
   const amount = String(round(item.amount, 2));
   if (unit === "gram") return `${amount} g ${name}`;
-  if (!unit || unit === "piece" || foodKey(name).includes(unit)) return `${amount} ${name}`;
-  return `${amount} ${unit} ${name}`;
+  if (!unit || unit === "piece" || foodKey(name).includes(unit)) return `${amount} ${many ? name.replace(/\b(egg|banana|apple)$/, "$1s") : name}`;
+  return `${amount} ${many ? (MANY[unit] ?? unit) : unit} ${name}`;
 }
