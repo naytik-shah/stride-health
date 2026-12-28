@@ -1,0 +1,26 @@
+# secrets: every .env file except the empty example
+.env*
+!.env.example
+
+# dependencies / builds
+node_modules/
+.next/
+out/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# local development data (accounts, photos) and voice clips
+.local-data/
+voice-tests/
+voice-tests-generated/
+
+# test output
+test-results/
+playwright-report/
+/screenshots/tmp/
+
+.DS_Store
+*.log
+.vercel
