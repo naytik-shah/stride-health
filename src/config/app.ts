@@ -1,0 +1,9 @@
+// The app's name and other fixed choices live here. Change the name once and it changes everywhere.
+export const APP = {
+  name: "SetBolo",
+  tagline: "Say your sets and meals the way you talk. Your trainer gets the summary on WhatsApp.",
+  defaultTimeZone: "Asia/Kolkata",
+  /** Recording stops by itself here. Sarvam accepts at most 30 seconds. */
+  maxRecordingSeconds: 25,
+  shareLinkDays: 7,
+} as const;

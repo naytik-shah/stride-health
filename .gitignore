@@ -24,3 +24,7 @@ playwright-report/
 .DS_Store
 *.log
 .vercel
+
+# Sarvam skills for Claude Code (reinstall with: npx skills add sarvamai/skills)
+.agents/
+.claude/skills/

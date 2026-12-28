@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "skills": {
+    "chat": {
+      "source": "sarvamai/skills",
+      "sourceType": "github",
+      "skillPath": "chat/SKILL.md",
+      "computedHash": "3d56073e51b09525f8687f51be52e38bdcdadbe55f2f790eda8302a9e697a8bf"
+    },
+    "dictate": {
+      "source": "sarvamai/skills",
+      "sourceType": "github",
+      "skillPath": "dictate/SKILL.md",
+      "computedHash": "59fea8bd3b982c830f6cd65781576878c42fdaf8ce5d0b5094c352f66c0fc59e"
+    },
+    "doc-ai": {
+      "source": "sarvamai/skills",
+      "sourceType": "github",
+      "skillPath": "doc-ai/SKILL.md",
+      "computedHash": "da065bcaa111bfdd1c89c41ccad91535c39c0d7e5a122d65e4a285aeb56c6e3f"
+    },
+    "dubbing": {
+      "source": "sarvamai/skills",
+      "sourceType": "github",
+      "skillPath": "dubbing/SKILL.md",
+      "computedHash": "d09c049011e5a572928d9155bb80d3ab326b96ee1314044f5663c7690403eb30"
+    },
+    "embeddings": {
+      "source": "sarvamai/skills",
+      "sourceType": "github",
+      "skillPath": "embeddings/SKILL.md",
+      "computedHash": "9666d85c9500ebe39fe42c0ee05b13504800332705d9beae8e31ae86d47846f6"
+    },
+    "prism": {
+      "source": "sarvamai/skills",
+      "sourceType": "github",
+      "skillPath": "prism/SKILL.md",
+      "computedHash": "59d591c2fc7a33ebd919d28a4c07c54136f5e82c0514330ace485df0af865a2e"
+    },
+    "responses": {
+      "source": "sarvamai/skills",
+      "sourceType": "github",
+      "skillPath": "responses/SKILL.md",
+      "computedHash": "865a6e15edf7b5576f4b16bea5780694d275c5cfbdea91f7d8ad51b42fb2b7f5"
+    },
+    "sarvam-mcp": {
+      "source": "sarvamai/skills",
+      "sourceType": "github",
+      "skillPath": "sarvam-mcp/SKILL.md",
+      "computedHash": "492a6dbfc0ed34c5aa87ebcf98ca0c010363d912d5815ad0f49a3feadf0a929c"
+    },
+    "speech-to-text": {
+      "source": "sarvamai/skills",
+      "sourceType": "github",
+      "skillPath": "speech-to-text/SKILL.md",
+      "computedHash": "7628829b9f8e31060c1d5e014a99139aa4db4a958a93444d5e9e3140202899c0"
+    },
+    "text-to-speech": {
+      "source": "sarvamai/skills",
+      "sourceType": "github",
+      "skillPath": "text-to-speech/SKILL.md",
+      "computedHash": "ba473fb1bca8ae536920f68a1794fc711788c6f0b64be934a48fee3b664a6d10"
+    },
+    "vibe-coding": {
+      "source": "sarvamai/skills",
+      "sourceType": "github",
+      "skillPath": "vibe-coding/SKILL.md",
+      "computedHash": "652d8a21e0108eeb454208a268132eaefad280fac50a6f4fde8bdbff92cf2112"
+    },
+    "voice-agents": {
+      "source": "sarvamai/skills",
+      "sourceType": "github",
+      "skillPath": "voice-agents/SKILL.md",
+      "computedHash": "633f1bdb9f41a67fa7fb09dda293b8ff643e6085f4b327c6109db47975ee5e46"
+    },
+    "voice-cloning": {
+      "source": "sarvamai/skills",
+      "sourceType": "github",
+      "skillPath": "voice-cloning/SKILL.md",
+      "computedHash": "6859c808b05418a0dd4a586464f9005e685ad2048e77f919304dacfac723a0f0"
+    }
+  }
+}
