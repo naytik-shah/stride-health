@@ -40,3 +40,9 @@ The ones marked **check** are worth a look from you. All of them can be changed.
 - The idea is a gym floor: grey floor, white mats, and the colours of competition plates used as signals. Blue is lifting, green is food, yellow needs attention, red means the mic is live or something gets deleted.
 - Font: Anek Latin and Anek Devanagari. Free, Indian-made, and the two scripts match.
 - All colours, sizes and fonts are in `src/app/theme.css`, ready for your references.
+
+## Food table, exercises, streaks and friends
+- One new migration (`20261229000600_more.sql`) holds everything the database needed: carbs and fat, 88 more exercises, and a function that gives a group its names and workout times.
+- Exercise photos, muscles and steps live in the code, not in the database.
+- A friend's streak counts only workouts finished after they joined the group, because the group never sees earlier ones. It can be lower than the streak on their own home page.
+- The heaviest set counts as a best. Bodyweight sets have no weight, so they never do.

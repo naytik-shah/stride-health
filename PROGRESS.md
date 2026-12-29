@@ -9,11 +9,14 @@
 | A5 | Complete session | working | Double tap on Save makes one workout |
 | A6 | Last time's numbers | working | Last sets shown and prefilled |
 | A7 | Routines | working | Create, start, edit, delete. Routine changes only if the switch is turned on |
-| A8 | Exercises | working | 43 built-in exercises plus your own |
+| A8 | Exercises | working | 131 built-in exercises, 129 with photos, all with steps. Filters for body part and equipment. Plus your own |
 | A9 | Log a meal | working | Photo, voice, typing or by hand. Corrections are remembered. Photo-only meals show not counted yet |
 | A10 | Own goals | working | Protein and optional calories on Today |
 | A11 | Send today to trainer | working | Opens wa.me with the message. A link made on localhost only opens on this Mac until the app is online |
 | A12 | History | working | Month calendar and day view |
+| C1 | Food table | working | 35 foods with a named source. Others are labelled AI estimate. Poha, curd rice and soya chunks are left out: no confirmed cooked value found |
+| C2 | Streak, badges, new bests | working | Worked out from saved workouts and meals |
+| C3 | Friends board | working | Workouts this week and streak for each friend, latest workouts, WhatsApp invite |
 | B1 | Listen to today | working | Hindi and English. Saved, so playing it again costs nothing |
 | B2 | Friend group | working | Create, join with a code, see finished workouts, leave |
 | B3 | Weekly recap | working | On the History screen |

@@ -78,7 +78,7 @@ function Protein({ profile, eaten, uncounted }: { profile: Profile; eaten: Total
       ) : (
         <p className="mt-4"><Link href="/settings" className="font-semibold underline underline-offset-4">Set a protein goal</Link> to see how much is left.</p>
       )}
-      <p className="font-semibold">Today: {numbersLine(eaten)}</p>
+      {eaten.calories > 0 && <p className="font-semibold">Today: {numbersLine(eaten)}</p>}
       {profile.calorie_goal ? (
         <p className="text-iron-soft">About {eaten.calories.toLocaleString("en-IN")} calories eaten, goal {profile.calorie_goal.toLocaleString("en-IN")}{eaten.calories < profile.calorie_goal ? `, ${(profile.calorie_goal - eaten.calories).toLocaleString("en-IN")} left` : ""}</p>
       ) : null}
