@@ -80,6 +80,11 @@ The browser tests need `npx playwright install chromium` once. No test uses Sarv
 - `src/config/app.ts`: the app name. `src/app/theme.css`: colours, fonts and spacing
 - `supabase/migrations`: tables and security rules. Everyone can reach only their own rows
 
+## Credits
+
+- Exercise photos, muscles and equipment: [free-exercise-db](https://github.com/yuhonas/free-exercise-db) by yuhonas, public domain.
+- Food values: [USDA FoodData Central](https://fdc.nal.usda.gov) (FNDDS 2021-2023 and SR Legacy). Each row in `src/lib/logic/food-table.ts` names its source.
+
 ## Honest limits
 
 - Protein and calories are estimates by an AI model. They are not medical or diet advice.

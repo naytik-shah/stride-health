@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { Sheet } from "@/components/ui/sheet";
 import { CallFailed, callApi, trySave, useDraft } from "@/lib/client";
-import { isCounted, MEAL_KINDS, MEAL_LABEL, totals, type FoodItem, type Meal, type MealKind } from "@/lib/logic/food";
+import { isCounted, MEAL_KINDS, MEAL_LABEL, numbersLine, totals, type FoodItem, type Meal, type MealKind } from "@/lib/logic/food";
 import { dataUrlToBlob, shrinkPhoto } from "@/lib/photo";
 import { cn } from "@/lib/utils";
 import { ItemRow } from "./item-row";
@@ -28,7 +28,7 @@ const draftSchema = z.object({
   photoId: z.uuid(),
   photoPath: z.string().nullable(), // a photo that is already stored
   items: z.array(z.object({
-    name: z.string(), amount: z.number().nullable(), unit: z.string(), grams: z.number().nullable(), protein_g: z.number().nullable(),
+    name: z.string(), amount: z.number().nullable(), unit: z.string(), grams: z.number().nullable(), protein_g: z.number().nullable(), carbs_g: z.number().nullish(), fat_g: z.number().nullish(), from_table: z.boolean().optional(),
     calories: z.number().nullable(), source: z.enum(["estimated", "corrected"]), assumed: z.boolean(),
   })),
 });
@@ -148,7 +148,7 @@ export function MealForm({ userId, kindNow, meal, photoUrl, backTo, repeat, sugg
       <section className="mat py-8">
         <span className="grid size-19 place-items-center rounded-full bg-food text-on-colour ring-4 ring-inset ring-on-colour/35"><CheckIcon className="size-9" /></span>
         <p role="status" className="mt-4 text-title font-bold">{saved.words}</p>
-        <Button asChild size="big" wide className="mt-5"><Link href="/today">Go to Today</Link></Button>
+        <Button asChild size="big" wide className="mt-5"><Link href="/today">Go to home page</Link></Button>
         {problem && <Notice className="mt-3">{problem}</Notice>}
         {saved.undo && <Button variant="line" wide className="mt-2" disabled={busy} onClick={() => undo(saved.undo!)}>{busy ? "Removing" : "Undo"}</Button>}
         <Button variant="quiet" wide className="mt-2" onClick={() => { setProblem(null); setSaved(null); }}>Log another meal</Button>
@@ -174,7 +174,7 @@ export function MealForm({ userId, kindNow, meal, photoUrl, backTo, repeat, sugg
         <input ref={gallery} type="file" accept="image/*" hidden aria-label="Choose a photo" onChange={(e) => { void addPhoto(e.target.files?.[0]); e.target.value = ""; }} />
         {photo ? (
           <div className="mt-3">
-            <img src={photo} alt="Your meal" className="max-h-64 w-full rounded-corner object-cover" />
+            <img src={photo} alt="Your meal" className="max-h-[70dvh] w-full rounded-corner bg-floor object-contain" />
             <div className="flex justify-between">
               <Button variant="quiet" className="px-1" onClick={() => gallery.current?.click()}>Change photo</Button>
               <Button variant="quiet" className="px-1" onClick={() => change({ photo: null, photoPath: null })}>Remove photo</Button>
@@ -196,7 +196,7 @@ export function MealForm({ userId, kindNow, meal, photoUrl, backTo, repeat, sugg
         <section className="mat mt-2">
           {items.length > 0 ? (
             <>
-              <h2 className="text-title">{Math.round(sum.protein)} g protein, {sum.calories.toLocaleString("en-IN")} calories</h2>
+              <h2 className="text-title">{numbersLine(sum)}</h2>
               <p className="text-iron-soft">These are estimates. Change anything that looks wrong.</p>
               <ul className="divide-y">
                 {items.map((item, i) => (

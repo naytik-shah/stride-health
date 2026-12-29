@@ -26,7 +26,7 @@ test("log a meal, see protein left, send to trainer, stop the link", async ({ pa
   await amount.click();
   await amount.pressSequentially("200", { delay: 30 });
   await amount.blur();
-  await expect(page.getByLabel("Paneer, protein in grams")).toHaveValue("40");
+  await expect(page.getByLabel("Paneer, protein in grams")).toHaveValue("37.8");
   await page.getByLabel("Dal, protein in grams").fill("18");
   await expect(page.getByText("Your numbers.")).toBeVisible();
   await page.reload(); // nothing is lost
@@ -35,18 +35,18 @@ test("log a meal, see protein left, send to trainer, stop the link", async ({ pa
   await shot(page, "22-meal-review", true);
 
   await page.getByRole("button", { name: "Save lunch" }).dblclick();
-  await expect(page.getByText("Lunch saved, about 58 g protein.")).toBeVisible();
+  await expect(page.getByText("Lunch saved, about 56 g protein.")).toBeVisible();
   await shot(page, "23-meal-saved");
-  await page.getByRole("link", { name: "Go to Today" }).click();
-  await expect(page.getByLabel("Protein today")).toContainText("62");
-  await expect(page.getByText("About 58 g eaten, goal 120 g")).toBeVisible();
+  await page.getByRole("link", { name: "Go to home page" }).click();
+  await expect(page.getByLabel("Protein today")).toContainText("64");
+  await expect(page.getByText("About 56 g eaten, goal 120 g")).toBeVisible();
 
   // The corrected dal is remembered. This uses the REAL route: with no AI key it only works from memory.
   await page.unroute("**/api/ai/parse-meal");
   await page.goto("/food");
   await page.getByLabel("What you ate").fill("ek katori dal");
   await page.getByRole("button", { name: "Use these words" }).click();
-  await expect(page.getByText("9 g protein, 110 calories")).toBeVisible();
+  await expect(page.getByText("9 g protein, 19 g carbs, 9 g fat, 110 calories").first()).toBeVisible();
   await page.getByRole("radio", { name: "Dinner" }).click();
   await page.getByRole("button", { name: "Save dinner" }).click();
   await expect(page.getByText("Dinner saved, about 9 g protein.")).toBeVisible();
@@ -61,7 +61,7 @@ test("log a meal, see protein left, send to trainer, stop the link", async ({ pa
   await page.getByRole("link", { name: "Complete session" }).click();
   await page.getByLabel("Workout name").fill("Leg day");
   await page.getByRole("button", { name: "Save workout" }).click();
-  await page.getByRole("link", { name: "Go to Today" }).click();
+  await page.getByRole("link", { name: "Go to home page" }).click();
   await expect(page.getByText("3 x 15 at 40 kg")).toBeVisible();
   await page.waitForTimeout(300);
   await shot(page, "24-today-full", true);
@@ -72,7 +72,8 @@ test("log a meal, see protein left, send to trainer, stop the link", async ({ pa
   await page.getByRole("button", { name: "Send to trainer" }).click();
   await expect.poll(() => opened).not.toBe("");
   const message = new URL(opened).searchParams.get("text")!;
-  expect(message).toMatch(/^Naytik, \w{3} \d{1,2} \w{3}\n\nFood: about 67 g protein of 120 g\n- Lunch: 2 katori dal, 200 g paneer\n- Dinner: 1 katori dal\n\nWorkout: Leg day\n- Leg press: 3 x 15 at 40 kg\n\nPhotos and details: http/);
+  expect(message).toMatch(/^Naytik, \w{3} \d{1,2} \w{3}\n\nFood: about 65 g protein of 120 g\n- Lunch: 2 katori dal, 200 g paneer\n- Dinner: 1 katori dal\n\nWorkout: Leg day\n- Leg press: 3 x 15 at 40 kg\n\nPhotos and details: http/);
+  await page.waitForTimeout(500);
   await page.goto("/today");
 
   // The trainer has no account.
@@ -111,7 +112,7 @@ test("log a meal, see protein left, send to trainer, stop the link", async ({ pa
   await page.getByRole("link", { name: /Dinner/ }).click();
   await page.getByLabel("Dal, amount").fill("2");
   await page.getByRole("button", { name: "Save changes" }).click();
-  await expect(page.getByText("2 katori dal", { exact: true })).toBeVisible();
+  await expect(page.getByText("Dal, 2 katori", { exact: true })).toBeVisible();
   await page.getByRole("link", { name: /Dinner/ }).click();
   await page.getByRole("button", { name: "Delete this meal" }).click();
   await page.getByRole("button", { name: "Delete meal" }).click();
@@ -151,7 +152,7 @@ test("photo only, by hand, wrong files, and AI that is not available", async ({ 
   await page.unroute("**/api/photos");
   await page.getByRole("button", { name: "Save snack" }).click();
   await expect(page.getByText("Snack saved. It is not counted yet.")).toBeVisible();
-  await page.getByRole("link", { name: "Go to Today" }).click();
+  await page.getByRole("link", { name: "Go to home page" }).click();
   await expect(page.getByText("not counted yet", { exact: true })).toBeVisible();
   await expect(page.getByText("About 6 g eaten, goal 100 g")).toBeVisible();
   await shot(page, "31-today-photo-only", true);

@@ -82,3 +82,8 @@
   --spacing-nav: var(--nav-height);
   --container-page: var(--page-width);
 }
+
+/* Exercise photos: the finish photo comes and goes over the start photo. */
+@keyframes swap-photo { 0%, 45% { opacity: 0; } 55%, 95% { opacity: 1; } 100% { opacity: 0; } }
+.swap-photo { animation: swap-photo 3.6s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .swap-photo { animation: none; opacity: 1; } }

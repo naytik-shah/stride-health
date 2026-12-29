@@ -160,14 +160,14 @@ interface MealRow { id: string; eaten_at: string; kind: MealKind; photo_path: st
 interface ItemRow extends FoodItem { meal_id: string }
 
 const MEAL_COLUMNS = "id,eaten_at,kind,photo_path,note";
-const ITEM_COLUMNS = "meal_id,position,name,amount,unit,grams,protein_g,calories,source,assumed";
+const ITEM_COLUMNS = "meal_id,position,name,amount,unit,grams,protein_g,carbs_g,fat_g,calories,source,assumed,from_table";
 
 async function attachItems(db: Db, userId: string, rows: MealRow[]): Promise<Meal[]> {
   const items = await selectInParts<ItemRow>(db, "meal_items", ITEM_COLUMNS, "meal_id", rows.map((r) => r.id), userId, [["meal_id", "asc"], ["position", "asc"]]);
   const byMeal = new Map<string, FoodItem[]>();
-  for (const { meal_id, name, amount, unit, grams, protein_g, calories, source, assumed } of items) {
+  for (const { meal_id, name, amount, unit, grams, protein_g, carbs_g, fat_g, calories, source, assumed, from_table } of items) {
     const list = byMeal.get(meal_id) ?? [];
-    list.push({ name, amount, unit, grams, protein_g, calories, source, assumed });
+    list.push({ name, amount, unit, grams, protein_g, carbs_g, fat_g, calories, source, assumed, from_table });
     byMeal.set(meal_id, list);
   }
   return rows.map((r) => ({ ...r, items: byMeal.get(r.id) ?? [] }));
@@ -215,7 +215,7 @@ export async function deleteMeal(id: string) {
 
 export async function foodMemory(): Promise<MemoryRow[]> {
   const { db, user } = await session();
-  return db.select<MemoryRow>("food_memory", { columns: "food_key,unit,name,grams,protein_g,calories", eq: { user_id: user.id }, order: [["food_key", "asc"], ["unit", "asc"]] });
+  return db.select<MemoryRow>("food_memory", { columns: "food_key,unit,name,grams,protein_g,carbs_g,fat_g,calories", eq: { user_id: user.id }, order: [["food_key", "asc"], ["unit", "asc"]] });
 }
 
 /** For "log again": the latest different meals, and what was eaten yesterday. */

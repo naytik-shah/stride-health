@@ -19,7 +19,10 @@ export const foodItemSchema = z.object({
   unit: z.string().trim().max(20),
   grams: z.number().min(0).max(100000).nullable(),
   protein_g: z.number().min(0).max(1000).nullable(),
+  carbs_g: z.number().min(0).max(2000).nullish(), // null = not recorded, never zero
+  fat_g: z.number().min(0).max(2000).nullish(),
   calories: z.number().min(0).max(20000).nullable(),
+  from_table: z.boolean().optional(), // true = worked out from our food table, not guessed by the AI
   source: z.enum(["estimated", "corrected"]),
   assumed: z.boolean(),
 });
@@ -40,6 +43,8 @@ export interface MemoryRow {
   name: string;
   grams: number | null;
   protein_g: number | null;
+  carbs_g?: number | null;
+  fat_g?: number | null;
   calories: number | null;
 }
 
@@ -75,8 +80,14 @@ export function isCounted(meal: { items: FoodItem[] }): boolean {
   return meal.items.some((i) => i.protein_g !== null);
 }
 
-export function totals(items: FoodItem[]): { protein: number; calories: number } {
+export interface Totals { protein: number; calories: number; carbs: number | null; fat: number | null; partly: boolean }
+
+/** carbs and fat are null when no food has them. partly = some foods have them and some do not (old meals). */
+export function totals(items: FoodItem[]): Totals {
+  const known = items.filter((i) => i.carbs_g != null && i.fat_g != null);
+  const sum = (pick: (i: FoodItem) => number) => (known.length ? round(known.reduce((all, i) => all + pick(i), 0), 1) : null);
   return {
+    carbs: sum((i) => i.carbs_g!), fat: sum((i) => i.fat_g!), partly: known.length > 0 && known.length < items.length,
     protein: round(items.reduce((sum, i) => sum + (i.protein_g ?? 0), 0), 1),
     calories: round(items.reduce((sum, i) => sum + (i.calories ?? 0), 0)),
   };
@@ -93,7 +104,7 @@ export function withAmount(item: FoodItem, amount: number | null): FoodItem {
   if (!amount || !item.amount) return { ...item, amount, assumed: false };
   const k = amount / item.amount;
   const scale = (n: number | null, p: number) => (n === null ? null : round(n * k, p));
-  return { ...item, amount, assumed: false, grams: scale(item.grams, 0), protein_g: scale(item.protein_g, 1), calories: scale(item.calories, 0) };
+  return { ...item, amount, assumed: false, grams: scale(item.grams, 0), protein_g: scale(item.protein_g, 1), carbs_g: scale(item.carbs_g ?? null, 1), fat_g: scale(item.fat_g ?? null, 1), calories: scale(item.calories, 0) };
 }
 
 /** Uses the user's own corrected numbers in place of the AI's, when we have them for this food and unit. */
@@ -103,7 +114,8 @@ export function applyMemory(items: FoodItem[], memory: MemoryRow[]): FoodItem[] 
     if (!row || !item.amount) return item;
     const times = (n: number | null, p: number, fallback: number | null) => (n === null ? fallback : round(n * item.amount!, p));
     return {
-      ...item, source: "corrected",
+      ...item, source: "corrected", from_table: false,
+      carbs_g: times(row.carbs_g ?? null, 1, item.carbs_g ?? null), fat_g: times(row.fat_g ?? null, 1, item.fat_g ?? null),
       grams: times(row.grams, 0, item.grams), protein_g: times(row.protein_g, 1, item.protein_g), calories: times(row.calories, 0, item.calories),
     };
   });
@@ -113,7 +125,7 @@ export function applyMemory(items: FoodItem[], memory: MemoryRow[]): FoodItem[] 
 export function toMemory(items: FoodItem[]): MemoryRow[] {
   return items.filter((i) => i.source === "corrected" && i.amount && foodKey(i.name) && (i.protein_g !== null || i.calories !== null)).map((i) => {
     const per = (n: number | null) => (n === null ? null : n / i.amount!);
-    return { food_key: foodKey(i.name), unit: cleanUnit(i.unit), name: i.name, grams: per(i.grams), protein_g: per(i.protein_g), calories: per(i.calories) };
+    return { food_key: foodKey(i.name), unit: cleanUnit(i.unit), name: i.name, grams: per(i.grams), protein_g: per(i.protein_g), carbs_g: per(i.carbs_g ?? null), fat_g: per(i.fat_g ?? null), calories: per(i.calories) };
   });
 }
 
@@ -160,3 +172,23 @@ export function describeItem(item: FoodItem): string {
   if (!unit || unit === "piece" || foodKey(name).includes(unit)) return `${amount} ${many ? name.replace(/\b(egg|banana|apple)$/, "$1s") : name}`;
   return `${amount} ${many ? (MANY[unit] ?? unit) : unit} ${name}`;
 }
+
+/** "Paneer, 100 g" or "Dal, 2 katori". The weight sits with the food, away from the protein. */
+export function foodTitle(item: FoodItem): string {
+  if (item.assumed || !item.amount) return item.name;
+  const unit = cleanUnit(item.unit);
+  const amount = String(round(item.amount, 2));
+  if (unit === "gram") return `${item.name}, ${amount} g`;
+  if (!unit || foodKey(item.name).includes(unit)) return `${item.name}, ${amount}`;
+  return `${item.name}, ${amount} ${item.amount > 1 ? (MANY[unit] ?? (unit === "piece" ? "pieces" : unit)) : unit}`;
+}
+
+/** "19 g protein, 2 g carbs, 25 g fat, 305 calories". Missing numbers say "not recorded". */
+export function numbersLine(n: { protein: number | null; carbs: number | null; fat: number | null; calories: number | null; partly?: boolean }): string {
+  const part = (value: number | null, word: string) => (value === null ? null : `${Math.round(value)} g ${word}`);
+  const parts = [part(n.protein, "protein"), part(n.carbs, "carbs"), part(n.fat, "fat"), n.calories === null ? null : `${Math.round(n.calories).toLocaleString("en-IN")} calories`].filter(Boolean).join(", ");
+  const missing = [n.protein === null && "protein", n.carbs === null && "carbs", n.fat === null && "fat", n.calories === null && "calories"].filter(Boolean) as string[];
+  const words = missing.length ? `${missing.length > 1 ? `${missing.slice(0, -1).join(", ")} and ${missing.at(-1)}` : missing[0]} not recorded` : n.partly ? "carbs and fat not recorded for some foods" : "";
+  return [parts, words && words.charAt(0).toUpperCase() + words.slice(1)].filter(Boolean).join(". ");
+}
+export const itemNumbers = (i: FoodItem) => numbersLine({ protein: i.protein_g, carbs: i.carbs_g ?? null, fat: i.fat_g ?? null, calories: i.calories });

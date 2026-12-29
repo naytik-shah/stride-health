@@ -87,7 +87,7 @@ test("one account cannot open another account's meal, photo or data", async ({ p
   await page.getByLabel("Food name").fill("Secret dal");
   await page.getByLabel("Choose a photo").setInputFiles({ name: "a.png", mimeType: "image/png", buffer: await page.screenshot() });
   await page.getByRole("button", { name: /^Save / }).click();
-  await page.getByRole("link", { name: "Go to Today" }).click();
+  await page.getByRole("link", { name: "Go to home page" }).click();
   const href = await page.getByRole("link", { name: /ecret dal/ }).getAttribute("href");
 
   const context = await browser.newContext({ baseURL: "http://localhost:3100" });

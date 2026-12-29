@@ -28,6 +28,8 @@ export const mealReplySchema = z.strictObject({
     unit: z.string().trim().max(20),
     grams_est: z.number().min(0).max(20000),
     protein_g: z.number().min(0).max(1000),
+    carbs_g: z.number().min(0).max(2000).optional(),
+    fat_g: z.number().min(0).max(2000).optional(),
     calories: z.number().min(0).max(20000),
     assumed: z.boolean(),
   })).max(30),
@@ -84,7 +86,7 @@ export function checkWorkout(reply: string, known: Pick<Exercise, "id" | "name" 
 export function checkMeal(reply: string): FoodItem[] {
   return mealReplySchema.parse(readJson(reply)).items.map((i) => ({
     name: i.name, amount: i.amount, unit: cleanUnit(i.unit), grams: i.grams_est,
-    protein_g: i.protein_g, calories: i.calories, assumed: i.assumed, source: "estimated",
+    protein_g: i.protein_g, carbs_g: i.carbs_g ?? null, fat_g: i.fat_g ?? null, calories: i.calories, assumed: i.assumed, source: "estimated",
   }));
 }
 

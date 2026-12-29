@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { signOut } from "@/app/actions";
-import { GroupSettings } from "@/components/app/group-settings";
 import { DeleteEverything, ProfileForm, StopLinks } from "@/components/app/settings-forms";
 import { SupplementSettings } from "@/components/app/supplements";
 import { TopBar } from "@/components/app/top-bar";
@@ -25,7 +25,8 @@ export default async function SettingsPage() {
       </section>
       <section className="mat mt-2">
         <h2 className="text-title">Friend group</h2>
-        <GroupSettings group={group} />
+        <p className="mt-1 text-iron-soft">{group ? `You are in ${group.name}.` : "You are not in a group yet."}</p>
+        <Link href="/friends" className="flex min-h-tap items-center font-semibold underline underline-offset-4">Open Friends</Link>
       </section>
       <section className="mat mt-2">
         <SupplementSettings on={profile.supplements_on} list={supplements} />

@@ -49,7 +49,7 @@ test("type sets, review, save, and see them next time", async ({ page }) => {
   await page.getByLabel("Search exercises").fill("leg press");
   await page.waitForTimeout(300);
   await shot(page, "09-picker");
-  await page.getByRole("button", { name: /^Leg press/ }).click();
+  await page.getByRole("button", { name: /^Leg press/ }).first().click();
   await expect(page.getByText("15 at 40 kg, 15 at 40 kg, 12 at 40 kg, 12 at 42.5 kg")).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Reps", exact: true })).toHaveValue("15");
   await expect(page.getByRole("textbox", { name: "Weight", exact: true })).toHaveValue("40");

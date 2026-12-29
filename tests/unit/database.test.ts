@@ -42,7 +42,7 @@ describe("supabase/setup-all.sql", () => {
     const fresh = new PGliteDatabase();
     await fresh.exec(readFileSync("supabase/local/supabase-stand-in.sql", "utf8"));
     await fresh.exec(all);
-    expect((await fresh.query<{ n: number }>("select count(*)::int as n from public.exercises")).rows[0].n).toBe(43);
+    expect((await fresh.query<{ n: number }>("select count(*)::int as n from public.exercises")).rows[0].n).toBe(131);
     await fresh.close();
   });
 });
@@ -202,6 +202,9 @@ describe("friend group", () => {
     expect(await c.select("group_events", { columns: "id" })).toEqual([]);
     expect(await c.select("groups", { columns: "id" })).toEqual([]);
     await expect(b.insert("group_events", [{ member_name: "Fake" }])).rejects.toThrow();
+    const board = await b.rpc<{ name: string; me: boolean; times: string[] }[]>("group_board");
+    expect(board.map((m) => [m.name, m.me, m.times.length, Object.keys(m).sort().join()])).toEqual([["Asha", false, 1, "me,name,times"], [board[1].name, true, 0, "me,name,times"]]);
+    expect(await c.rpc("group_board")).toEqual([]);
     // Friends still cannot see each other's data
     expect((await b.select<{ user_id: string }>("workouts")).every((w) => w.user_id === B)).toBe(true);
     await a.rpc("leave_group");

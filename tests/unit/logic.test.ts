@@ -70,7 +70,7 @@ describe("checking AI replies", () => {
   });
   it("checks meals the same way", () => {
     const item = { name: "Dal", amount: 2, unit: "Katoris", grams_est: 300, protein_g: 14, calories: 220, assumed: false };
-    expect(checkMeal(JSON.stringify({ items: [item] }))[0]).toEqual(food());
+    expect(checkMeal(JSON.stringify({ items: [item] }))[0]).toMatchObject(food());
     expect(checkMeal('{"items":[]}')).toEqual([]);
     for (const bad of [{ ...item, protein_g: -1 }, { ...item, amount: 0 }, { ...item, calories: "220" }, { ...item, advice: "eat less" }])
       expect(() => checkMeal(JSON.stringify({ items: [bad] }))).toThrow();
@@ -135,7 +135,7 @@ describe("protein and food", () => {
     expect(proteinLeft(120, 72.4)).toEqual({ left: 48, over: 0 });
     expect(proteinLeft(120, 130)).toEqual({ left: 0, over: 10 });
     expect(proteinLeft(null, 50)).toBeNull();
-    expect(totals([food(), food({ protein_g: null, calories: 100 })])).toEqual({ protein: 14, calories: 320 });
+    expect(totals([food(), food({ protein_g: null, calories: 100 })])).toMatchObject({ protein: 14, calories: 320, carbs: null, fat: null });
   });
   it("does not count photo-only meals as zero", () => {
     expect(isCounted({ items: [] })).toBe(false);

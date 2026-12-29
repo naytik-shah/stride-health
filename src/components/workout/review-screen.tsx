@@ -34,7 +34,7 @@ export function ReviewScreen({ userId, exercises, routines }: { userId: string; 
           <span className="grid size-19 place-items-center rounded-full bg-lift text-on-colour ring-4 ring-inset ring-on-colour/35"><CheckIcon className="size-9" /></span>
           <h2 className="mt-4 text-title">{saved.title} is saved</h2>
           <p className="text-iron-soft">{saved.exercises} {saved.exercises === 1 ? "exercise" : "exercises"}, {saved.sets} {saved.sets === 1 ? "set" : "sets"}. These numbers will be ready next time.</p>
-          <Button asChild size="big" wide className="mt-6"><Link href="/today">Go to Today</Link></Button>
+          <Button asChild size="big" wide className="mt-6"><Link href="/today">Go to home page</Link></Button>
         </section>
       </>
     );

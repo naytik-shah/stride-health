@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { MealList, WorkoutList } from "@/components/app/day-parts";
 import { APP } from "@/config/app";
 import { getSharedDay } from "@/lib/data";
-import { totals } from "@/lib/logic/food";
+import { numbersLine, totals } from "@/lib/logic/food";
 import { dayOf, shortDay } from "@/lib/logic/time";
 
 export const metadata: Metadata = { title: "Shared day", robots: { index: false, follow: false, nocache: true }, referrer: "no-referrer" };
@@ -26,7 +26,7 @@ export default async function SharedDayPage({ params }: { params: Promise<{ code
         {shared.meals.length > 0 && (
           <p className="mt-3 flex items-end gap-3">
             <span className="plate-number text-[4.5rem] leading-[0.85]">{Math.round(sum.protein)}</span>
-            <span className="font-bold">g protein{shared.proteinGoal ? ` of ${shared.proteinGoal} g` : ""}<br /><span className="font-medium text-iron-soft">{sum.calories.toLocaleString("en-IN")} calories. Both are estimates.</span></span>
+            <span className="font-bold">g protein{shared.proteinGoal ? ` of ${shared.proteinGoal} g` : ""}<br /><span className="font-medium text-iron-soft">{numbersLine(sum)}. All are estimates.</span></span>
           </p>
         )}
       </header>

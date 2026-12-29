@@ -46,7 +46,7 @@ test("B1 listen to today: plays, stops, and says so when it fails", async ({ pag
 
 test("B2 friend group: join with a code, see only names, leave", async ({ page, browser }) => {
   await createAccount(page, { name: "Asha" });
-  await page.goto("/settings");
+  await page.goto("/friends");
   await page.getByRole("button", { name: "Create group" }).click();
   await expect(page.getByText("Give the group a name")).toBeVisible();
   await page.getByLabel("Or start a new group").fill("Morning batch");
@@ -54,7 +54,7 @@ test("B2 friend group: join with a code, see only names, leave", async ({ page, 
   await expect(page.getByText("You are in Morning batch")).toBeVisible();
   const code = (await page.locator("p.select-all").innerText()).trim();
   expect(code).toMatch(/^[A-Z2-9]{8}$/);
-  await page.getByText("Friend group").scrollIntoViewIfNeeded();
+  await page.getByText("Friends join with this code").scrollIntoViewIfNeeded();
   await shot(page, "51-group-settings");
   await page.goto("/today");
   await expect(page.getByText("No finished workouts yet.")).toBeVisible();
@@ -62,7 +62,7 @@ test("B2 friend group: join with a code, see only names, leave", async ({ page, 
   const context = await browser.newContext({ baseURL: "http://localhost:3100", viewport: { width: 390, height: 844 } });
   const friend = await context.newPage();
   await createAccount(friend, { name: "Rahul" });
-  await friend.goto("/settings");
+  await friend.goto("/friends");
   await friend.getByLabel("Code from a friend").fill("abc");
   await friend.getByRole("button", { name: "Join group" }).click();
   await expect(friend.getByText("The code has 8 letters")).toBeVisible();
@@ -83,7 +83,7 @@ test("B2 friend group: join with a code, see only names, leave", async ({ page, 
   await page.getByText("Morning batch").scrollIntoViewIfNeeded();
   await shot(page, "52-group-today");
 
-  await friend.goto("/settings");
+  await friend.goto("/friends");
   await friend.getByRole("button", { name: "Leave group" }).click();
   await friend.getByRole("dialog").getByRole("button", { name: "Leave group" }).click();
   await expect(friend.getByLabel("Code from a friend")).toBeVisible();
@@ -198,7 +198,7 @@ test("B6 photo suggestions: the user ticks foods and gives amounts", async ({ pa
   let asked = "";
   await fakeAi(page, "parse-meal", (body) => { asked = body; return { items: [{ name: "Dal", amount: 1, unit: "katori", grams: 150, protein_g: 8, calories: 140, assumed: false, source: "estimated" }] }; });
   await page.getByRole("button", { name: "Use these foods" }).click();
-  await expect(page.getByText("8 g protein, 140 calories")).toBeVisible();
+  await expect(page.getByText("8 g protein, 140 calories").first()).toBeVisible();
   expect(asked).toContain("1 katori Dal, 2 Roti");
   expect(asked).not.toContain("Kheer");
 });

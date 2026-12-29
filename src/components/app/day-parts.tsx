@@ -2,13 +2,13 @@
 import { ChevronRightIcon } from "lucide-react";
 import Link from "next/link";
 import type { DayView } from "@/lib/data";
-import { describeItem, isCounted, MEAL_LABEL, totals, type Meal } from "@/lib/logic/food";
+import { foodTitle, isCounted, itemNumbers, MEAL_LABEL, numbersLine, totals, type Meal } from "@/lib/logic/food";
 import { clockOf, friendlyClock } from "@/lib/logic/time";
 import { describeSets } from "@/lib/logic/workout";
 
 /** Meals of one day. With `edit`, each meal opens its edit screen. Used by Today, History and the trainer's page. */
 export function MealList({ view, zone, edit = false, bigPhotos = false }: { view: DayView; zone: string; edit?: boolean; bigPhotos?: boolean }) {
-  const words = (m: Meal) => m.items.map(describeItem).join(", ") || (m.note ? `“${m.note}”` : view.photos[m.id] ? "Photo only" : "No foods added");
+  const words = (m: Meal) => m.note ? `“${m.note}”` : view.photos[m.id] ? "Photo only" : "No foods added";
   return (
     <ul className="divide-y">
       {view.meals.map((m) => {
@@ -18,10 +18,13 @@ export function MealList({ view, zone, edit = false, bigPhotos = false }: { view
             {photo && !bigPhotos && <img src={photo} alt="" className="size-16 shrink-0 rounded-corner object-cover" />}
             <span className="min-w-0 flex-1">
               <span className="block"><b>{MEAL_LABEL[m.kind]}</b> <span className="text-small text-iron-soft">{friendlyClock(clockOf(m.eaten_at, zone))}</span></span>
-              <span className="block break-words">{words(m)}</span>
-              {photo && bigPhotos && <img src={photo} alt={`${MEAL_LABEL[m.kind]} photo`} className="mt-2 max-h-96 w-full rounded-corner object-cover" />}
+              {m.items.length ? m.items.map((i, n) => (
+                <span key={n} className="mt-1 block break-words"><b className="block text-title">{foodTitle(i)}</b><span className="block text-iron-soft">{itemNumbers(i)}</span></span>
+              )) : <span className="block break-words">{words(m)}</span>}
+              {m.items.length > 1 && isCounted(m) && <span className="mt-1 block font-semibold">Total: {numbersLine(totals(m.items))}</span>}
+              {photo && bigPhotos && <img src={photo} alt={`${MEAL_LABEL[m.kind]} photo`} className="mt-2 max-h-[80dvh] w-full rounded-corner bg-floor object-contain" />}
             </span>
-            {isCounted(m) ? <span className="plate-number shrink-0 text-title">{Math.round(totals(m.items).protein)} g</span> : <span className="shrink-0 rounded bg-flag-wash px-1.5 text-small font-semibold">not counted yet</span>}
+            {!isCounted(m) && <span className="shrink-0 rounded bg-flag-wash px-1.5 text-small font-semibold">not counted yet</span>}
             {edit && <ChevronRightIcon aria-hidden className="size-5 shrink-0 text-iron-soft" />}
           </>
         );

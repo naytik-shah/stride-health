@@ -8,7 +8,7 @@ test("slow connection: every step says what it is doing and nothing is saved twi
   await shot(page, "20-today-empty", true);
   // Like a weak signal in a basement gym: every request takes about 1.5 seconds longer.
   await (await page.context().newCDPSession(page)).send("Network.emulateNetworkConditions", { offline: false, latency: 1500, downloadThroughput: 40_000, uploadThroughput: 20_000 });
-  await page.getByRole("link", { name: "Log a set" }).click();
+  await page.getByRole("link", { name: "Workout" }).click();
   await expect(page.getByText("Loading")).toBeVisible();
   await page.getByRole("button", { name: "Start empty workout" }).click();
   await fakeAi(page, "parse-workout", legPress, 3000);

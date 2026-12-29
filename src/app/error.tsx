@@ -9,7 +9,7 @@ export default function ErrorScreen({ reset }: { error: Error; reset: () => void
       <p>Your saved data is safe. Check your internet, then try again.</p>
       <Button size="big" onClick={() => { reset(); location.reload(); }}>Try again</Button>
       {/* A full page load on purpose: it also clears whatever went wrong. */}
-      <a href="/today" className="py-3 text-center font-semibold underline">Go to Today</a>
+      <a href="/today" className="py-3 text-center font-semibold underline">Go to home page</a>
     </main>
   );
 }

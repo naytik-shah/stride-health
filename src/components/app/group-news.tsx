@@ -1,8 +1,9 @@
+import Link from "next/link";
 import type { GroupEvent } from "@/lib/data";
 import { clockOf, dayName, dayOf, friendlyClock } from "@/lib/logic/time";
 
 /** Only a name, a workout name and a time. Weights, meals and photos are never part of this. */
-export function GroupNews({ name, news, zone, day }: { name: string; news: GroupEvent[]; zone: string; day: string }) {
+export function GroupNews({ name, news, zone, day, more = false }: { name: string; news: GroupEvent[]; zone: string; day: string; more?: boolean }) {
   return (
     <section className="mat mt-2">
       <h2 className="text-title break-words">{name}</h2>
@@ -16,6 +17,7 @@ export function GroupNews({ name, news, zone, day }: { name: string; news: Group
           ))}
         </ul>
       ) : <p className="mt-1 text-iron-soft">No finished workouts yet. When someone in the group saves one, it shows here.</p>}
+      {more && <Link href="/friends" className="mt-1 flex min-h-tap items-center font-semibold underline underline-offset-4">See your friends</Link>}
     </section>
   );
 }

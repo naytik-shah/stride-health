@@ -1,6 +1,7 @@
 // Two weeks of made-up but believable data for the sample account.
 import { addDays, momentAt, type Day } from "@/lib/logic/time";
 import type { MealKind } from "@/lib/logic/food";
+import { fromTable } from "@/lib/logic/food-table";
 
 type Food = [name: string, amount: number, unit: string, grams: number, protein: number, calories: number];
 const F: Record<string, Food> = {
@@ -35,7 +36,8 @@ export function sampleRows(today: Day, zone: string, now: Date) {
     const plates = MENUS[kind].plates;
     plates[turn % plates.length].forEach((key, position) => {
       const [name, amount, unit, grams, protein_g, calories] = F[key];
-      meal_items.push({ meal_id: id, position, name, amount, unit, grams, protein_g, calories, source: "estimated", assumed: false });
+      const item = fromTable({ name, amount, unit, grams, protein_g, carbs_g: null, fat_g: null, calories, source: "estimated", assumed: false, from_table: false });
+      meal_items.push({ meal_id: id, position, ...item });
     });
   };
 
