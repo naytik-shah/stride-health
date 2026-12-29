@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
 import { Switch } from "@/components/ui/switch";
+import { APP } from "@/config/app";
 import { trySave } from "@/lib/client";
 import { sortSupplements, type Supplement } from "@/lib/logic/supplements";
 import { friendlyClock } from "@/lib/logic/time";
@@ -63,7 +64,7 @@ export function SupplementSettings({ on, list }: { on: boolean; list: Supplement
           if (!result.ok) setProblem(result.message);
         }); }} />
       </label>
-      <p className="text-iron-soft">{shownOn ? "Each one shows on Today when its time comes. SetBolo does not give advice on what to take." : "Off. Turn it on to tick off things like whey or creatine each day."}</p>
+      <p className="text-iron-soft">{shownOn ? `Each one shows on Today when its time comes. ${APP.name} does not give advice on what to take.` : "Off. Turn it on to tick off things like whey or creatine each day."}</p>
       {problem && <Notice className="mt-3">{problem}</Notice>}
       {shownOn && (
         <>

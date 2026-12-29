@@ -1,4 +1,4 @@
-# SetBolo
+# stride.health
 
 A gym and food logbook you talk to. Say "Teen set leg press, 15 reps, 40 kilo" or "Do roti, ek katori dal", check what it understood, and save. Next time, your last weights are already filled in. At the end of the day, one tap opens WhatsApp with a clean summary for your trainer.
 

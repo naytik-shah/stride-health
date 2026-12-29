@@ -1,4 +1,4 @@
-# SetBolo: rules for Claude Code
+# stride.health: rules for Claude Code
 
 Re-read this file before starting each new feature. Source of truth: PRD.md, except where the overnight
 message (summarised here) disagrees. The overnight message wins.

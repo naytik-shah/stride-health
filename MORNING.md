@@ -1,6 +1,6 @@
 # Good morning
 
-SetBolo runs on this Mac. The whole core flow works, and so do Step B features B1 to B5. B6 is built but switched off.
+stride.health runs on this Mac. The whole core flow works, and so do Step B features B1 to B5. B6 is built but switched off.
 
 ## 1. Start the app
 
@@ -91,7 +91,7 @@ About **75** of the 150 you allowed. The list is in `.local-data/sarvam-calls.lo
 ## 7. Decisions to check
 
 1. Keep or remove the sample account?
-2. The app name, SetBolo. It is in one file: `src/config/app.ts`.
+2. The app name, stride.health. It is in one file: `src/config/app.ts`.
 3. "Nahi, 45 kilo" changes **all** sets of the current exercise, not just the last one.
 4. A tap on a recent meal saves it straight away, with Undo on the next screen.
 5. Photo suggestions stay off until you test them.
@@ -137,7 +137,7 @@ Do these in order. Names of buttons may be a little different on the websites. *
 
 ### B. GitHub (your code)
 
-1. Go to https://github.com, sign in, and click **New repository**. Name it `setbolo`. Do not add a README there. Choose **Private** for now: git saves your email address with every commit, so in a public project anyone can see it. Decide before you make it public.
+1. Go to https://github.com, sign in, and click **New repository**. Name it `stride-health`. Do not add a README there.
 2. Check that your key file is ignored. This must print `.env.local`:
    ```bash
    cd /Users/naytikshah/setbolo && git check-ignore .env.local
@@ -148,7 +148,7 @@ Do these in order. Names of buttons may be a little different on the websites. *
 ### C. Vercel (the live link)
 
 1. Go to https://vercel.com and sign in with GitHub.
-2. Click **Add New**, then **Project**, and choose `setbolo`.
+2. Click **Add New**, then **Project**, and choose `stride-health`.
 3. Before you deploy, open **Environment Variables** and add these four, with the same values as in `.env.local`:
    `SARVAM_API_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
 4. Click **Deploy**. When it is done, open the link on your phone.

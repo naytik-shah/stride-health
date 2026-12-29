@@ -1,4 +1,4 @@
-# PRD: SetBolo (working name)
+# PRD: stride.health
 
 A gym and diet logbook you talk to in Hinglish. Your trainer gets a clean daily summary on WhatsApp.
 
