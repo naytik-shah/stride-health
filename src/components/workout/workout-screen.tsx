@@ -18,7 +18,7 @@ import { HeardSheet } from "./heard-sheet";
 import { SetRow } from "./set-row";
 import { Stepper } from "./stepper";
 
-interface Props { userId: string; zone: string; today: string; exercises: Exercise[]; routines: Routine[]; last: LastSets }
+interface Props { userId: string; zone: string; today: string; exercises: Exercise[]; routines: Routine[]; last: LastSets; ideas: Record<string, string> }
 
 export function WorkoutScreen(props: Props) {
   const [draft, setDraft, ready] = useDraft<WorkoutDraft>(workoutKey(props.userId), readWorkoutDraft);
@@ -55,7 +55,7 @@ function StartWorkout({ routines, exercises, setDraft }: Props & { setDraft: (d:
   );
 }
 
-function ActiveWorkout({ userId, zone, today, exercises: given, last, draft, setDraft }: Props & { draft: WorkoutDraft; setDraft: (d: WorkoutDraft | null) => void }) {
+function ActiveWorkout({ userId, zone, today, exercises: given, last, ideas, draft, setDraft }: Props & { draft: WorkoutDraft; setDraft: (d: WorkoutDraft | null) => void }) {
   const [added, setAdded] = useState<Exercise[]>([]);
   const exercises = [...given, ...added.filter((a) => !given.some((g) => g.id === a.id))];
   const [picking, setPicking] = useState<"no" | "add" | "change">("no");
@@ -99,6 +99,7 @@ function ActiveWorkout({ userId, zone, today, exercises: given, last, draft, set
           </div>
           <p className="text-iron-soft">
             {lastTime ? <>{dayName(dayOf(lastTime.finished_at, zone), today) === "Today" ? "Earlier today" : `Last time, ${dayName(dayOf(lastTime.finished_at, zone), today)}`}: <b className="text-iron">{describeSets(lastTime.sets)}</b></> : "First time here. These numbers will be ready next time."}
+            {ideas[entry.exerciseId] && <span className="block">Try {ideas[entry.exerciseId]} if it felt easy.</span>}
           </p>
 
           {entry.sets.length > 0 && (

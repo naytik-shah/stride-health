@@ -10,6 +10,7 @@ import { foodKey, toMemory, type FoodItem, type Meal, type MealKind, type Memory
 import { linkIsOpen, type ShareLink } from "@/lib/logic/share";
 import type { DayData, DayWorkout } from "@/lib/logic/summary";
 import type { Supplement } from "@/lib/logic/supplements";
+import { badges, longestStreak, newBests, nextWeight, weekStreak, type Badge, type WeekStreak } from "@/lib/logic/progress";
 import { recap, type Recap } from "@/lib/logic/week";
 import type { Exercise, LastSets, SavedSet, SaveWorkout } from "@/lib/logic/workout";
 import { getBackend, NotSetUp } from "./backend";
@@ -346,6 +347,70 @@ export async function getRecap(): Promise<Recap> {
   return recap(day, meals, workouts, zone);
 }
 
+// ---------- Streak, badges and personal bests: worked out from saved workouts and meals ----------
+
+type ExerciseSet = SavedSet & { workout_id: string; exercise_id: string };
+const SET_COLUMNS = "workout_id,exercise_id,exercise_order,set_order,reps,weight,unit,bodyweight";
+const allWorkouts = (db: Db, userId: string) => db.select<{ id: string; finished_at: string }>("workouts", {
+  columns: "id,finished_at", eq: { user_id: userId }, order: [["finished_at", "asc"], ["id", "asc"]],
+});
+const setsOfWorkouts = (db: Db, userId: string, ids: string[]) => selectInParts<ExerciseSet>(db, "workout_sets", SET_COLUMNS, "workout_id", ids, userId,
+  [["workout_id", "asc"], ["exercise_order", "asc"], ["set_order", "asc"]]);
+
+export async function getStreak(): Promise<WeekStreak> {
+  const { db, user } = await session();
+  const { day, zone } = await today();
+  return weekStreak((await allWorkouts(db, user.id)).map((w) => w.finished_at), day, zone);
+}
+
+export async function getBadges(): Promise<Badge[]> {
+  const { db, user } = await session();
+  const [{ protein_goal: goal, time_zone: zone }, workouts] = await Promise.all([getProfile(), allWorkouts(db, user.id)]);
+  const [sets, meals] = await Promise.all([
+    setsOfWorkouts(db, user.id, workouts.map((w) => w.id)),
+    goal ? mealsBetween(db, user.id, "2000-01-01T00:00:00Z", "2100-01-01T00:00:00Z") : [],
+  ]);
+  const before: ExerciseSet[] = [];
+  let best = false;
+  for (const w of workouts) {
+    const now = sets.filter((s) => s.workout_id === w.id);
+    if (newBests(before, now).length) { best = true; break; }
+    before.push(...now);
+  }
+  const protein = new Map<Day, number>();
+  for (const m of meals) protein.set(dayOf(m.eaten_at, zone), (protein.get(dayOf(m.eaten_at, zone)) ?? 0) + m.items.reduce((n, i) => n + (i.protein_g ?? 0), 0));
+  return badges({
+    workouts: workouts.length, longest: longestStreak(workouts.map((w) => w.finished_at), zone), best,
+    proteinDays: goal ? [...protein.values()].filter((p) => p >= goal).length : 0,
+  });
+}
+
+/** "Leg press 45 kg" for every exercise in this workout that beat all earlier workouts. */
+export async function bestsIn(workout: SaveWorkout): Promise<string[]> {
+  const { db, user } = await session();
+  const ids = [...new Set(workout.sets.map((s) => s.exercise_id))];
+  const [before, names] = await Promise.all([
+    selectInParts<ExerciseSet>(db, "workout_sets", SET_COLUMNS, "exercise_id", ids, user.id, [["workout_id", "asc"], ["exercise_order", "asc"], ["set_order", "asc"]]),
+    listExercises(),
+  ]);
+  return newBests(before.filter((s) => s.workout_id !== workout.id), workout.sets)
+    .map((b) => `${names.find((e) => e.id === b.exercise_id)?.name ?? "Exercise"} ${b.weight}`);
+}
+
+/** Exercise id -> "42.5 kg", only where every set went at least as well as the time before. */
+export async function weightIdeas(): Promise<Record<string, string>> {
+  const { db, user } = await session();
+  const workouts = (await db.select<{ id: string }>("workouts", { columns: "id,finished_at", eq: { user_id: user.id }, order: [["finished_at", "desc"], ["id", "asc"]], limit: 30 })).map((w) => w.id);
+  const sets = await setsOfWorkouts(db, user.id, workouts);
+  const ideas: Record<string, string> = {};
+  for (const id of new Set(sets.map((s) => s.exercise_id))) {
+    const [last, before] = workouts.map((w) => sets.filter((s) => s.workout_id === w && s.exercise_id === id)).filter((list) => list.length);
+    const idea = nextWeight(last, before);
+    if (idea) ideas[id] = idea;
+  }
+  return ideas;
+}
+
 // ---------- Trainer links ----------
 
 const hashCode = (code: string) => createHash("sha256").update(code).digest("hex");
@@ -434,6 +499,17 @@ export async function myGroup(): Promise<Group | null> {
 export async function groupEvents(limit = 5): Promise<GroupEvent[]> {
   const { db } = await session();
   return db.select("group_events", { columns: "id,member_name,routine_title,happened_at", order: [["happened_at", "desc"], ["id", "asc"]], limit });
+}
+
+export interface Friend { name: string; me: boolean; streak: WeekStreak }
+
+/** Everyone in my group with this week's workouts and weekly streak. The database gives only names and times. */
+export async function groupBoard(): Promise<Friend[]> {
+  const { db } = await session();
+  const { day, zone } = await today();
+  const rows = await db.rpc<{ name: string; me: boolean; times: string[] }[]>("group_board");
+  return rows.map((r) => ({ name: r.name, me: r.me, streak: weekStreak(r.times, day, zone) }))
+    .sort((a, b) => b.streak.thisWeek - a.streak.thisWeek || b.streak.weeks - a.streak.weeks);
 }
 
 export async function createGroup(name: string): Promise<Group> {

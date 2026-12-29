@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckIcon } from "lucide-react";
+import { CheckIcon, TrophyIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
@@ -18,7 +18,7 @@ import { SetRow } from "./set-row";
 
 export function ReviewScreen({ userId, exercises, routines }: { userId: string; exercises: Exercise[]; routines: Routine[] }) {
   const [draft, setDraft, ready] = useDraft<WorkoutDraft>(workoutKey(userId), readWorkoutDraft);
-  const [saved, setSaved] = useState<{ title: string; exercises: number; sets: number } | null>(null);
+  const [saved, setSaved] = useState<{ title: string; exercises: number; sets: number; bests: string[] } | null>(null);
   const [alsoRoutine, setAlsoRoutine] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, start] = useTransition();
@@ -34,6 +34,7 @@ export function ReviewScreen({ userId, exercises, routines }: { userId: string; 
           <span className="grid size-19 place-items-center rounded-full bg-lift text-on-colour ring-4 ring-inset ring-on-colour/35"><CheckIcon className="size-9" /></span>
           <h2 className="mt-4 text-title">{saved.title} is saved</h2>
           <p className="text-iron-soft">{saved.exercises} {saved.exercises === 1 ? "exercise" : "exercises"}, {saved.sets} {saved.sets === 1 ? "set" : "sets"}. These numbers will be ready next time.</p>
+          {saved.bests.map((b) => <p key={b} className="mt-3 flex items-center gap-2 text-title font-bold"><TrophyIcon aria-hidden className="size-7 shrink-0 text-lift" />New best: {b}</p>)}
           <Button asChild size="big" wide className="mt-6"><Link href="/today">Go to home page</Link></Button>
         </section>
       </>
@@ -67,7 +68,7 @@ export function ReviewScreen({ userId, exercises, routines }: { userId: string; 
       const result = await trySave(() => saveWorkout(toSave(draft, finishedAt.current!), offerRoutine && alsoRoutine ? routine : null));
       sending.current = false;
       if (!result.ok) return setProblem(result.message);
-      setSaved({ title: draft.title.trim() || "Workout", exercises: done.length, sets });
+      setSaved({ title: draft.title.trim() || "Workout", exercises: done.length, sets, bests: result.bests });
       setDraft(null);
       router.refresh();
       scrollTo({ top: 0 });

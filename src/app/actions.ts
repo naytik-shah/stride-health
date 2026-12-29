@@ -108,12 +108,14 @@ export async function deleteRoutine(id: string): Promise<Result> {
 
 // ---------- Workouts ----------
 
-export async function saveWorkout(form: unknown, updateRoutine: data.Routine | null): Promise<Result> {
+export async function saveWorkout(form: unknown, updateRoutine: data.Routine | null): Promise<Result<{ bests: string[] }>> {
   return act(async () => {
     const input = saveWorkoutSchema.safeParse(form);
     if (!input.success) return fail("Some reps or weights are missing. Fill the yellow boxes.");
     await data.saveWorkout(input.data);
     if (updateRoutine) await data.saveRoutine({ ...updateRoutine, exerciseIds: [...new Set(input.data.sets.map((s) => s.exercise_id))] });
+    // The workout is already safe. A problem here must not look like a failed save.
+    return { bests: await data.bestsIn(input.data).catch(() => []) };
   });
 }
 

@@ -4,10 +4,11 @@ import Link from "next/link";
 import { GroupNews } from "@/components/app/group-news";
 import { ListenToday } from "@/components/app/listen-today";
 import { MealList, WorkoutList } from "@/components/app/day-parts";
+import { StreakLine } from "@/components/app/progress";
 import { SendToTrainer } from "@/components/app/send-to-trainer";
 import { SupplementTicks } from "@/components/app/supplements";
 import { TopBar } from "@/components/app/top-bar";
-import { getDay, getProfile, groupEvents, listSupplements, myGroup, requireUser, today, type Profile } from "@/lib/data";
+import { getDay, getProfile, getStreak, groupEvents, listSupplements, myGroup, requireUser, today, type Profile } from "@/lib/data";
 import { numbersLine, proteinLeft, totals, type Totals } from "@/lib/logic/food";
 import { shortDay } from "@/lib/logic/time";
 
@@ -16,7 +17,7 @@ export const metadata: Metadata = { title: "Home" };
 export default async function TodayPage() {
   await requireUser();
   const [profile, now] = await Promise.all([getProfile(), today()]);
-  const [view, supplements, group] = await Promise.all([getDay(now.day), profile.supplements_on ? listSupplements(now.day) : [], myGroup()]);
+  const [view, supplements, group, streak] = await Promise.all([getDay(now.day), profile.supplements_on ? listSupplements(now.day) : [], myGroup(), getStreak()]);
   const news = group ? await groupEvents() : [];
   const empty = !view.meals.length && !view.workouts.length;
   const uncounted = view.meals.filter((m) => !m.items.some((i) => i.protein_g !== null)).length;
@@ -27,6 +28,7 @@ export default async function TodayPage() {
         <span className="flex items-center gap-3 text-title font-bold"><MicIcon aria-hidden className="size-8 shrink-0" />Speak your sets</span>
         <span className="mt-1 block">Say “Teen set leg press, 15 reps, 40 kilo”. Your friends see that you trained.</span>
       </Link>
+      <StreakLine streak={streak} />
       {group ? <GroupNews name={group.name} news={news} zone={now.zone} day={now.day} more /> : (
         <Link href="/friends" className="mat flex min-h-tap items-center gap-3 active:bg-floor">
           <UsersIcon aria-hidden className="size-7 shrink-0" />
