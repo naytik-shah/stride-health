@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@electric-sql/pglite", "sarvamai"],
   devIndicators: false,
   poweredByHeader: false,
+  // Without this, "npm run dev" prints every form in the terminal, passwords included.
+  logging: { serverFunctions: false },
   turbopack: {
     rules: {
       "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },
