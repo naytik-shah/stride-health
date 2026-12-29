@@ -34,6 +34,7 @@ The ones marked **check** are worth a look from you. All of them can be changed.
 - Supabase's package crashes on Node 20 because of a live updates feature we do not use. `src/lib/data/supabase-options.ts` switches that part off.
 - Time zone comes from the phone when the account is set up. The default is Asia/Kolkata.
 - The Sarvam skills were installed but are not in git. `skills-lock.json` records them.
+- Online, the server runs in Dublin (`vercel.json`), because the Supabase project is in Ireland. Keeping them close makes every page faster.
 
 ## Design
 - The idea is a gym floor: grey floor, white mats, and the colours of competition plates used as signals. Blue is lifting, green is food, yellow needs attention, red means the mic is live or something gets deleted.

@@ -29,3 +29,7 @@ playwright-report/
 # Sarvam skills for Claude Code (reinstall with: npx skills add sarvamai/skills)
 .agents/
 .claude/skills/
+
+# Supabase tool working files
+supabase/.temp/
+supabase/.branches/
