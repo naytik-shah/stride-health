@@ -4,7 +4,7 @@ A gym and food logbook you talk to. Say "Teen set leg press, 15 reps, 40 kilo" o
 
 **Who it is for:** people in India who train with a personal trainer and today send photos and messages all day on WhatsApp.
 
-- Live link: *coming soon*
+- Live link: https://stride-health-two.vercel.app
 - Demo video: *coming soon*
 
 | Today | Speak a set | Log a meal | History |
