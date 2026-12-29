@@ -34,11 +34,11 @@ export function GroupSettings({ group }: { group: Group | null }) {
       <div className="mt-1">
         <p className="text-iron-soft">{rule}</p>
         <p className="mt-3 break-words">You are in <b>{group.name}</b>. Friends join with this code:</p>
-        <p className="plate-number mt-1 pt-1 text-number tracking-wide select-all">{group.code}</p>
-        <Button asChild variant="lift" size="big" wide className="mt-2">
+        <p className="plate-number mt-2 text-[2.125rem] leading-none tracking-wide select-all">{group.code}</p>
+        <Button asChild variant="lift" size="big" wide className="mt-4">
           <a href={`https://wa.me/?text=${encodeURIComponent(`Train with me on ${APP.name}. Open ${APP.liveLink} , go to Friends and join ${group.name} with this code: ${group.code}`)}`} target="_blank" rel="noreferrer"><SendIcon aria-hidden className="size-6" />Share invite</a>
         </Button>
-        <div className="mt-2 grid grid-cols-2 gap-2">
+        <div className="mt-3 grid grid-cols-2 gap-gap">
           <Button variant="line" onClick={async () => { try { await navigator.clipboard.writeText(group.code); setCopied(true); } catch { setProblem({ at: "copy", words: "Copying is blocked here. Read the code out instead." }); } }}>{copied ? "Copied" : "Copy code"}</Button>
           <Button variant="quiet" className="text-live" onClick={() => setLeaving(true)}>Leave group</Button>
         </div>
@@ -56,12 +56,12 @@ export function GroupSettings({ group }: { group: Group | null }) {
   return (
     <div className="mt-1 space-y-4">
       <p className="text-iron-soft">{rule}</p>
-      <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); run("join", () => joinGroup(code)); }}>
+      <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); run("join", () => joinGroup(code)); }}>
         <Field label="Code from a friend"><Input value={code} autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} maxLength={12} onChange={(e) => setCode(e.target.value)} /></Field>
         {problem?.at === "join" && <Notice>{problem.words}</Notice>}
         <Button type="submit" variant="line" wide disabled={busy}>Join group</Button>
       </form>
-      <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); run("create", () => createGroup(name)); }}>
+      <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); run("create", () => createGroup(name)); }}>
         <Field label="Or start a new group" hint="Give it a name, like Morning batch"><Input value={name} autoComplete="off" maxLength={40} onChange={(e) => setName(e.target.value)} /></Field>
         {problem?.at === "create" && <Notice>{problem.words}</Notice>}
         <Button type="submit" variant="line" wide disabled={busy}>Create group</Button>

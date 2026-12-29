@@ -50,7 +50,7 @@ test("type sets, review, save, and see them next time", async ({ page }) => {
   await page.waitForTimeout(300);
   await shot(page, "09-picker");
   await page.getByRole("button", { name: /^Leg press/ }).first().click();
-  await expect(page.getByText("15 at 40 kg, 15 at 40 kg, 12 at 40 kg, 12 at 42.5 kg")).toBeVisible();
+  await expect(page.getByLabel(/15 at 40 kg, 15 at 40 kg, 12 at 40 kg, 12 at 42.5 kg/)).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Reps", exact: true })).toHaveValue("15");
   await expect(page.getByRole("textbox", { name: "Weight", exact: true })).toHaveValue("40");
   await shot(page, "10-last-time");
@@ -204,43 +204,31 @@ test("routines: create, start, change today without changing the routine", async
   await expect(page.getByText("A routine is a list of exercises")).toBeVisible();
 });
 
-test("exercise photos, new best, a gentle idea, streak and badges", async ({ page }) => {
+test("exercise list: filters, and last time's weight. Features kept for later are not shown", async ({ page }) => {
   await createAccount(page);
-  const train = async (kilos: string) => {
+  const train = async (kilos: string, before: RegExp) => {
     await page.goto("/workout");
     await page.getByRole("button", { name: "Start empty workout" }).click();
     await page.getByRole("button", { name: "Choose an exercise" }).click();
+    await page.getByRole("button", { name: "Machine", exact: true }).click();
     await page.getByLabel("Search exercises").fill("chest machine");
-    await page.getByRole("button", { name: "How to do Chest press machine" }).click();
-    await expect(page.getByAltText("Chest press machine, finish")).toBeVisible();
-    expect(await page.getByAltText("Chest press machine, start").evaluate(async (i: HTMLImageElement) => { await i.decode(); return i.naturalWidth; })).toBeGreaterThan(100);
-    await shot(page, "60-exercise-details");
-    await page.getByRole("button", { name: "Add this exercise" }).click();
+    await expect(page.getByRole("button", { name: /^How to do/ })).toHaveCount(0);
+    await page.waitForTimeout(400);
+    await shot(page, "62-machines");
+    await page.getByRole("button", { name: before }).click();
     await page.getByRole("textbox", { name: "Reps", exact: true }).fill("12");
     await page.getByRole("textbox", { name: "Weight", exact: true }).fill(kilos);
     await page.getByRole("button", { name: "Add set 1" }).click();
     await page.getByRole("link", { name: "Complete session" }).click();
     await page.getByRole("button", { name: "Save workout" }).click();
     await expect(page.getByText("Workout is saved")).toBeVisible();
+    await expect(page.getByText(/New best/)).toHaveCount(0);
   };
-  await train("40");
-  await expect(page.getByText(/New best/)).toHaveCount(0); // never the first time
-  await train("42.5");
-  await expect(page.getByText("New best: Chest press machine 42.5 kg")).toBeVisible();
-  await shot(page, "61-new-best");
-  await page.goto("/workout");
-  await page.getByRole("button", { name: "Start empty workout" }).click();
-  await page.getByRole("button", { name: "Choose an exercise" }).click();
-  await page.getByRole("button", { name: "Machine", exact: true }).click();
-  await page.waitForTimeout(400);
-  await shot(page, "62-machines");
-  await page.getByRole("button", { name: /^Chest press machine/ }).click();
-  await expect(page.getByText("Try 45 kg if it felt easy.")).toBeVisible();
-  await page.goto("/today");
-  await expect(page.getByText("2 of 3 workouts this week")).toBeVisible();
-  await shot(page, "63-home-streak");
-  await page.goto("/history");
-  await expect(page.getByText("Save 7 workouts, 2 of 7 so far")).toBeVisible();
-  await expect(page.getByLabel("Badges").getByText("Earned")).toHaveCount(2);
-  await shot(page, "64-badges", true);
+  await train("40", /^Chest press machine.*New.*to you/);
+  await train("42.5", /^Chest press machine.*40 kg.*last time/);
+  for (const path of ["/today", "/history"]) {
+    await page.goto(path);
+    await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
+    await expect(page.getByText(/streak|badge|carbs|\bfat\b/i)).toHaveCount(0);
+  }
 });

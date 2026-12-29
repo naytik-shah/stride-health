@@ -48,8 +48,8 @@ export function RoutineEditor({ routine, exercises: given }: { routine: Routine 
           {ids.map((x, i) => {
             const label = exercises.find((e) => e.id === x)?.name ?? "Exercise";
             return (
-              <li key={x} className="flex items-center py-1">
-                <span className="min-w-0 flex-1 font-semibold">{label}</span>
+              <li key={x} className="flex min-h-14 items-center">
+                <span className="min-w-0 flex-1 font-bold">{label}</span>
                 <Button variant="plain" size="icon" disabled={i === 0} aria-label={`Move ${label} up`} onClick={() => move(i, -1)}><ArrowUpIcon className="size-5" /></Button>
                 <Button variant="plain" size="icon" disabled={i === ids.length - 1} aria-label={`Move ${label} down`} onClick={() => move(i, 1)}><ArrowDownIcon className="size-5" /></Button>
                 <Button variant="plain" size="icon" aria-label={`Remove ${label}`} onClick={() => setIds(ids.filter((y) => y !== x))}><XIcon className="size-5" /></Button>
@@ -57,9 +57,9 @@ export function RoutineEditor({ routine, exercises: given }: { routine: Routine 
             );
           })}
         </ol>
-        <Button variant="line" wide className="mt-3" onClick={() => setPicking(true)}><PlusIcon className="size-5" />Add exercise</Button>
+        <Button variant="line" wide className="mt-3" onClick={() => setPicking(true)}><PlusIcon className="size-6" />Add exercise</Button>
       </section>
-      <div className="mat mt-gap space-y-2">
+      <div className="mx-edge mt-4 space-y-2">
         {problem && <Notice>{problem}</Notice>}
         <Button variant="lift" size="big" wide disabled={busy} onClick={() => run(() => saveRoutine({ id, name, exerciseIds: ids }))}>{busy ? "Saving" : "Save routine"}</Button>
         {routine && <Button variant="quiet" wide className="text-live" onClick={() => setDeleting(true)}>Delete routine</Button>}

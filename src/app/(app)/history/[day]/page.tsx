@@ -23,7 +23,7 @@ export default async function DayPage({ params }: { params: Promise<{ day: strin
   return (
     <>
       <TopBar title={name} note={name === shortDay(day) ? undefined : shortDay(day)} back={`/history?month=${day.slice(0, 7)}`} />
-      <section className="mat mt-gap">
+      <section className="mat">
         <h2 className="text-title">Meals</h2>
         {view.meals.length ? (
           <>
@@ -36,8 +36,8 @@ export default async function DayPage({ params }: { params: Promise<{ day: strin
         <h2 className="text-title">Workout</h2>
         {view.workouts.length ? <WorkoutList view={view} zone={now.zone} actions={(id) => <DeleteWorkout id={id} />} /> : <p className="mt-1 text-iron-soft">No workout logged on this day.</p>}
       </section>
-      {!empty && <section className="mat mt-gap"><SendToTrainer day={day} trainer={profile.trainer_name} empty={false} /></section>}
-      <nav aria-label="Other days" className="mat mt-gap flex justify-between font-semibold underline underline-offset-4">
+      {!empty && <section className="mx-edge mt-gap"><SendToTrainer day={day} trainer={profile.trainer_name} empty={false} /></section>}
+      <nav aria-label="Other days" className="mt-3 flex justify-between px-5 font-bold underline underline-offset-4">
         <Link className="flex min-h-tap items-center" href={`/history/${addDays(day, -1)}`}>Day before</Link>
         {day < now.day && <Link className="flex min-h-tap items-center" href={`/history/${addDays(day, 1)}`}>Day after</Link>}
       </nav>

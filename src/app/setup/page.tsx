@@ -8,9 +8,9 @@ export const dynamic = "force-dynamic";
 export default async function Setup() {
   await requireUser();
   return (
-    <main className="mx-auto min-h-dvh max-w-page bg-mat px-edge pt-6 pb-8">
-      <h1 className="text-title">Your goals</h1>
-      <p className="mb-5 text-iron-soft">Fill what you know. You can change everything later in Settings.</p>
+    <main className="mx-auto min-h-dvh max-w-page px-5 pt-6 pb-8">
+      <h1 className="wide-title text-head">Your goals</h1>
+      <p className="mt-1 mb-6 text-iron-soft">Fill what you know. You can change everything later in Settings.</p>
       <SetupForm />
     </main>
   );

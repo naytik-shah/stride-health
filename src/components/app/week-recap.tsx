@@ -18,13 +18,13 @@ export function WeekRecap({ recap }: { recap: Recap }) {
         <>
           <dl className="mt-1 divide-y">
             {rows.map((r) => (
-              <div key={r.label} className="flex items-center justify-between gap-3 py-3">
-                <dt><span className="block font-semibold">{r.label}</span>{r.note && <span className="block text-small text-iron-soft">{r.note[0].toUpperCase() + r.note.slice(1)}</span>}</dt>
-                <dd className="plate-number shrink-0 text-number">{r.value ?? <span className="font-sans text-small font-medium text-iron-soft">No meals counted</span>}</dd>
+              <div key={r.label} className="flex items-center justify-between gap-3 py-3.5">
+                <dt><span className="block font-bold">{r.label}</span>{r.note && <span className="block text-small text-iron-soft">{r.note[0].toUpperCase() + r.note.slice(1)}</span>}</dt>
+                <dd className="plate-number shrink-0 text-number [font-stretch:105%]">{r.value ?? <span className="text-small font-normal tracking-normal text-iron-soft">No meals counted</span>}</dd>
               </div>
             ))}
           </dl>
-          <p className="text-small text-iron-soft">Estimates. Protein and calories are the average of {now.loggedDays === 1 ? "the 1 day" : `the ${now.loggedDays} days`} with a counted meal this week.</p>
+          <p className="mt-1 text-small text-iron-soft">Estimates. Protein and calories are the average of {now.loggedDays === 1 ? "the 1 day" : `the ${now.loggedDays} days`} with a counted meal this week.</p>
         </>
       )}
     </section>

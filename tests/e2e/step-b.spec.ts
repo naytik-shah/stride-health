@@ -89,7 +89,7 @@ test("B2 friend group: join with a code, see only names, leave", async ({ page, 
 
   await page.goto("/friends");
   const board = page.getByLabel("This week in your group");
-  await expect(board.getByRole("listitem")).toHaveText([/Rahul.*No streak yet.*1/, /Asha \(you\).*0/]);
+  await expect(board.getByRole("listitem")).toHaveText([/Rahul.*1/, /Asha \(you\).*0/]);
   const seen = await page.content();
   for (const secret of ["143.25", "Secret paneer", "@example.com"]) expect(seen).not.toContain(secret);
   await shot(page, "65-friends", true);
@@ -210,7 +210,8 @@ test("B6 photo suggestions: the user ticks foods and gives amounts", async ({ pa
   let asked = "";
   await fakeAi(page, "parse-meal", (body) => { asked = body; return { items: [{ name: "Dal", amount: 1, unit: "katori", grams: 150, protein_g: 8, calories: 140, assumed: false, source: "estimated" }] }; });
   await page.getByRole("button", { name: "Use these foods" }).click();
-  await expect(page.getByText("8 g protein, 140 calories").first()).toBeVisible();
+  await expect(page.getByLabel("This meal")).toContainText("8 g protein");
+  await expect(page.getByLabel("This meal")).toContainText("140 calories");
   expect(asked).toContain("1 katori Dal, 2 Roti");
   expect(asked).not.toContain("Kheer");
 });

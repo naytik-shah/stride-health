@@ -19,17 +19,22 @@ test("log a meal, see protein left, send to trainer, stop the link", async ({ pa
   await page.getByRole("radio", { name: "Lunch" }).click();
   await page.getByLabel("What you ate").fill("do katori dal, 100 gram paneer");
   await page.getByRole("button", { name: "Use these words" }).click();
-  await expect(page.getByText("34 g protein, 485 calories")).toBeVisible();
+  const thisMeal = page.getByLabel("This meal");
+  await expect(thisMeal).toContainText("34 g protein");
+  await expect(thisMeal).toContainText("485 calories");
 
   // Amount scales the numbers, also when typed digit by digit.
+  await page.getByRole("button", { name: "Change Paneer" }).click();
   const amount = page.getByLabel("Paneer, amount");
   await amount.click();
   await amount.pressSequentially("200", { delay: 30 });
   await amount.blur();
   await expect(page.getByLabel("Paneer, protein in grams")).toHaveValue("37.8");
+  await page.getByRole("button", { name: "Change Dal" }).click();
   await page.getByLabel("Dal, protein in grams").fill("18");
   await expect(page.getByText("Your numbers.")).toBeVisible();
   await page.reload(); // nothing is lost
+  await page.getByRole("button", { name: "Change Dal" }).click();
   await expect(page.getByLabel("Dal, protein in grams")).toHaveValue("18");
   await expect(page.getByAltText("Your meal")).toBeVisible();
   await shot(page, "22-meal-review", true);
@@ -39,14 +44,16 @@ test("log a meal, see protein left, send to trainer, stop the link", async ({ pa
   await shot(page, "23-meal-saved");
   await page.getByRole("link", { name: "Go to home page" }).click();
   await expect(page.getByLabel("Protein today")).toContainText("64");
-  await expect(page.getByText("About 56 g eaten, goal 120 g")).toBeVisible();
+  await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "About 56 g eaten, goal 120 g");
+  await expect(page.getByText("Lunch 56 g")).toBeVisible();
 
   // The corrected dal is remembered. This uses the REAL route: with no AI key it only works from memory.
   await page.unroute("**/api/ai/parse-meal");
   await page.goto("/food");
   await page.getByLabel("What you ate").fill("ek katori dal");
   await page.getByRole("button", { name: "Use these words" }).click();
-  await expect(page.getByText("9 g protein, 19 g carbs, 9 g fat, 110 calories").first()).toBeVisible();
+  await expect(thisMeal).toContainText("9 g protein");
+  await expect(thisMeal).toContainText("110 calories");
   await page.getByRole("radio", { name: "Dinner" }).click();
   await page.getByRole("button", { name: "Save dinner" }).click();
   await expect(page.getByText("Dinner saved, about 9 g protein.")).toBeVisible();
@@ -110,6 +117,7 @@ test("log a meal, see protein left, send to trainer, stop the link", async ({ pa
   await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
   await shot(page, "29-day", true);
   await page.getByRole("link", { name: /Dinner/ }).click();
+  await page.getByRole("button", { name: "Change Dal" }).click();
   await page.getByLabel("Dal, amount").fill("2");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByText("Dal, 2 katori", { exact: true })).toBeVisible();
@@ -154,7 +162,7 @@ test("photo only, by hand, wrong files, and AI that is not available", async ({ 
   await expect(page.getByText("Snack saved. It is not counted yet.")).toBeVisible();
   await page.getByRole("link", { name: "Go to home page" }).click();
   await expect(page.getByText("not counted yet", { exact: true })).toBeVisible();
-  await expect(page.getByText("About 6 g eaten, goal 100 g")).toBeVisible();
+  await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "About 6 g eaten, goal 100 g");
   await shot(page, "31-today-photo-only", true);
 });
 

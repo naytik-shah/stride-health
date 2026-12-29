@@ -17,7 +17,7 @@ export function ProfileForm({ start: first }: { start: ProfileValues }) {
     <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (!busy) start(async () => setResult(await trySave(() => saveProfile(values)))); }}>
       <ProfileFields values={values} onChange={(v) => { setValues(v); setResult(null); }} />
       {result && (result.ok ? <Notice tone="good">Saved</Notice> : <Notice>{result.message}</Notice>)}
-      <Button type="submit" wide disabled={busy}>{busy ? "Saving" : "Save"}</Button>
+      <Button type="submit" size="big" wide disabled={busy}>{busy ? "Saving" : "Save"}</Button>
     </form>
   );
 }

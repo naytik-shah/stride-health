@@ -11,11 +11,11 @@ export function SampleLink() {
   const router = useRouter();
   const busy = state === "busy";
   return (
-    <div className="mt-2 border-t pt-2">
+    <div>
       <button
         type="button"
         disabled={busy}
-        className="min-h-tap w-full text-iron-soft underline underline-offset-4"
+        className="min-h-13 w-full text-center font-bold text-lift"
         onClick={async () => {
           setState("busy");
           try {

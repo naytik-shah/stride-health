@@ -32,7 +32,7 @@ export function ProteinCard({ profile, meals }: { profile: Profile; meals: Meal[
           })}
         </div>
       ) : null}
-      <div className="mt-3 flex justify-between gap-4 text-small text-deep-soft">
+      <div className={cn("flex justify-between gap-4 text-small text-deep-soft", goal ? "mt-3" : "mt-6")}>
         <p>{perMeal || "No meals counted yet"}</p>
         {goal ? <p className="shrink-0">Goal {goal} g</p> : null}
       </div>
