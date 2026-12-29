@@ -6,18 +6,24 @@
 @layer base {
   * { border-color: var(--line); }
   html { font-family: var(--font-words); -webkit-text-size-adjust: 100%; background: var(--floor); }
-  body { color: var(--iron); font-size: var(--size-body); line-height: 1.4; -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
+  body { color: var(--iron); font-size: var(--size-body); line-height: 1.35; -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
   h1, h2, h3 { font-weight: 700; text-wrap: balance; }
   button:not(:disabled), [role="button"] { cursor: pointer; }
   button, a { touch-action: manipulation; }
-  :focus-visible { outline: 3px solid var(--iron); outline-offset: 2px; }
+  :focus-visible { outline: 3px solid var(--now); outline-offset: 2px; }
   input[type="number"] { appearance: textfield; }
 }
 
-/* Numbers in the style of the figures cast on weight plates: narrow and heavy. */
-@utility plate-number { font-stretch: 75%; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
-/* A white strip that runs from edge to edge. */
-@utility mat { background: var(--mat); padding: 1rem var(--edge); }
+/* Numbers: wide and heavy, like the figures cast on weight plates. */
+@utility plate-number { font-stretch: 112%; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+/* The title of a screen, and the app's name. */
+@utility wide-title { font-weight: 700; font-stretch: 110%; }
+/* A white card. */
+@utility mat { margin-inline: var(--edge); border-radius: var(--corner-big); background: var(--mat); padding: var(--inside); }
+/* A dark card for the numbers that matter most. */
+@utility deep-card { margin-inline: var(--edge); border-radius: var(--corner-big); background: var(--deep); padding: var(--inside); color: var(--on-colour); }
+/* One plate on the bar. */
+@utility plate { display: grid; place-items: center; min-width: 0; height: 2.75rem; border-radius: var(--corner-plate); background: var(--plate); color: var(--iron); font-size: 1.125rem; font-weight: 700; line-height: 1; }
 
 @keyframes ring-live { from { transform: scale(1); opacity: 0.45; } to { transform: scale(1.45); opacity: 0; } }
 @utility ring-live { animation: ring-live 1.4s ease-out infinite; }
