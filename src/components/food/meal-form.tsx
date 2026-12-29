@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { Sheet } from "@/components/ui/sheet";
 import { CallFailed, callApi, trySave, useDraft } from "@/lib/client";
-import { isCounted, MEAL_KINDS, MEAL_LABEL, numbersLine, totals, type FoodItem, type Meal, type MealKind } from "@/lib/logic/food";
+import { isCounted, MEAL_KINDS, MEAL_LABEL, totals, type FoodItem, type Meal, type MealKind } from "@/lib/logic/food";
 import { dataUrlToBlob, shrinkPhoto } from "@/lib/photo";
 import { cn } from "@/lib/utils";
 import { ItemRow } from "./item-row";
@@ -49,6 +49,7 @@ export function MealForm({ userId, kindNow, meal, photoUrl, backTo, repeat, sugg
   const [problem, setProblem] = useState<string | null>(null);
   const [photoProblem, setPhotoProblem] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [removed, setRemoved] = useState(0); // counts removals, so the rows below do not mix up which one is open
   const [busy, startSaving] = useTransition();
   const sending = useRef(false);
   const camera = useRef<HTMLInputElement>(null);
@@ -145,12 +146,12 @@ export function MealForm({ userId, kindNow, meal, photoUrl, backTo, repeat, sugg
     router.refresh();
   });
 
-  if (!ready) return <div role="status" className="mat text-title font-bold text-iron-soft">Opening</div>;
+  if (!ready) return <div role="status" className="px-5 text-title font-bold text-iron-soft">Opening</div>;
 
   if (saved && !speakNow)
     return (
-      <section className="mat py-8">
-        <span className="grid size-19 place-items-center rounded-full bg-food text-on-colour ring-4 ring-inset ring-on-colour/35"><CheckIcon className="size-9" /></span>
+      <section className="mat">
+        <span className="grid size-16 place-items-center rounded-full bg-plate text-iron"><CheckIcon className="size-9" /></span>
         <p role="status" className="mt-4 text-title font-bold">{saved.words}</p>
         <Button asChild size="big" wide className="mt-5"><Link href="/today">Go to home page</Link></Button>
         {problem && <Notice className="mt-3">{problem}</Notice>}
@@ -162,66 +163,75 @@ export function MealForm({ userId, kindNow, meal, photoUrl, backTo, repeat, sugg
 
   return (
     <>
-      <section className="mat">
-        <div role="radiogroup" aria-label="Which meal" className="grid grid-cols-4 gap-1.5">
-          {MEAL_KINDS.map((k) => (
-            <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => change({ kind: k })}
-              className={cn("min-h-tap rounded-corner border-2 text-small font-semibold", kind === k ? "border-food bg-food text-on-colour" : "border-line")}>
-              {MEAL_LABEL[k]}
-            </button>
-          ))}
-        </div>
+      <div role="radiogroup" aria-label="Which meal" className="mx-edge mb-gap grid grid-cols-4 gap-1.5">
+        {MEAL_KINDS.map((k) => (
+          <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => change({ kind: k })}
+            className={cn("min-h-tap rounded-corner text-center font-bold", kind === k ? "bg-iron text-on-colour" : "bg-mat")}>
+            {MEAL_LABEL[k]}
+          </button>
+        ))}
+      </div>
+      <section className="mat p-3">
         <input ref={camera} type="file" accept="image/*" capture="environment" hidden aria-label="Take a photo" onChange={(e) => { void addPhoto(e.target.files?.[0]); e.target.value = ""; }} />
         <input ref={gallery} type="file" accept="image/*" hidden aria-label="Choose a photo" onChange={(e) => { void addPhoto(e.target.files?.[0]); e.target.value = ""; }} />
         {photo ? (
-          <div className="mt-3">
-            <img src={photo} alt="Your meal" className="max-h-[70dvh] w-full rounded-corner bg-floor object-contain" />
-            <div className="flex justify-between">
-              <Button variant="quiet" className="px-1" onClick={() => gallery.current?.click()}>Change photo</Button>
-              <Button variant="quiet" className="px-1" onClick={() => change({ photo: null, photoPath: null })}>Remove photo</Button>
+          <div className="flex gap-3.5">
+            <img src={photo} alt="Your meal" className="size-26 shrink-0 rounded-corner bg-lift-wash object-contain" />
+            <div className="flex min-w-0 flex-1 flex-col">
+              <p className="text-small text-iron-soft">{draft?.note ? "You said" : "Your photo"}</p>
+              {draft?.note && <p className="font-bold break-words">“{draft.note}”</p>}
+              <div className="mt-auto -mb-2 flex flex-wrap gap-x-4">
+                <button type="button" className="flex min-h-tap items-center gap-2 font-bold text-lift" onClick={() => gallery.current?.click()}><CameraIcon aria-hidden className="size-5" />Change photo</button>
+                <button type="button" aria-label="Remove photo" className="min-h-tap font-bold text-iron-soft" onClick={() => change({ photo: null, photoPath: null })}>Remove</button>
+              </div>
             </div>
-            {suggest && draft?.photo && !items.length && <PhotoSuggest key={draft.photoId} photo={draft.photo} onConfirm={understand} />}
           </div>
         ) : (
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <Button variant="line" onClick={() => camera.current?.click()}><CameraIcon className="size-5" />Take photo</Button>
-            <Button variant="line" onClick={() => gallery.current?.click()}><ImageIcon className="size-5" />Gallery</Button>
-          </div>
+          <>
+            {draft?.note && <div className="mb-3 px-2 pt-1"><p className="text-small text-iron-soft">You said</p><p className="font-bold break-words">“{draft.note}”</p></div>}
+            <div className="grid grid-cols-2 gap-gap">
+              <Button variant="line" onClick={() => camera.current?.click()}><CameraIcon className="size-6" />Take photo</Button>
+              <Button variant="line" onClick={() => gallery.current?.click()}><ImageIcon className="size-6" />Gallery</Button>
+            </div>
+          </>
         )}
+        {suggest && draft?.photo && !items.length && <PhotoSuggest key={draft.photoId} photo={draft.photo} onConfirm={understand} />}
         {photoProblem && <Notice className="mt-3">{photoProblem}</Notice>}
       </section>
 
       {!hasSomething && repeat && <RepeatMeal kind={kind} repeat={repeat} busy={busy} problem={problem} onPick={again} />}
 
+      {items.length > 0 && (
+        <section className="deep-card mt-gap flex items-end justify-between gap-3" aria-label="This meal">
+          <p className="flex items-end gap-2.5"><span className="plate-number pt-2 text-[4.75rem] leading-[0.74]">{Math.round(sum.protein)}</span> <span className="-mb-1 font-bold">g protein</span></p>
+          <p className="-mb-1 text-right"><b>{Math.round(sum.calories).toLocaleString("en-IN")}</b> calories</p>
+        </section>
+      )}
       {(hasSomething || meal) && (
         <section className="mat mt-gap">
           {items.length > 0 ? (
             <>
-              <h2 className="text-title">{numbersLine(sum)}</h2>
-              <p className="text-iron-soft">These are estimates. Change anything that looks wrong.</p>
-              <ul className="divide-y">
+              <ul className="-mt-3 divide-y">
                 {items.map((item, i) => (
-                  <ItemRow key={i} item={item} onChange={(next) => change({ items: items.map((x, j) => (j === i ? next : x)) })} onRemove={() => change({ items: items.filter((_, j) => j !== i) })} />
+                  <ItemRow key={`${i}-${removed}`} item={item} onChange={(next) => change({ items: items.map((x, j) => (j === i ? next : x)) })} onRemove={() => { setRemoved(removed + 1); change({ items: items.filter((_, j) => j !== i) }); }} />
                 ))}
               </ul>
+              <p className="pt-1 text-small text-iron-soft">These numbers are estimates. Tap the pencil to correct one.</p>
             </>
           ) : (
             <>
               <h2 className="text-title">Not counted yet</h2>
-              <p className="text-iron-soft">You can save it like this and add the foods later. It will not count as zero.</p>
-              {draft?.note && <p className="mt-2">“{draft.note}”</p>}
+              <p className="mt-1 text-iron-soft">You can save it like this and add the foods later. It will not count as zero.</p>
             </>
           )}
-          <Button variant="line" wide className="mt-2" onClick={addByHand}><PlusIcon className="size-5" />Add a food by hand</Button>
+          <Button variant="line" wide className="mt-4" onClick={addByHand}><PlusIcon className="size-6" />Add a food by hand</Button>
           {problem && <Notice className="mt-3">{problem}</Notice>}
-          <Button variant="food" size="big" wide className="mt-3" disabled={busy} onClick={save}>{busy ? "Saving" : meal ? "Save changes" : `Save ${MEAL_LABEL[kind].toLowerCase()}`}</Button>
-          {!meal && <Button variant="quiet" wide className="mt-1 text-iron-soft" disabled={busy} onClick={() => { setStored(null); setFresh(blank()); setProblem(null); }}>Start over</Button>}
+          <Button size="big" wide className="mt-3" disabled={busy} onClick={save}>{busy ? "Saving" : meal ? "Save changes" : `Save ${MEAL_LABEL[kind].toLowerCase()}`}</Button>
+          {!meal && <Button variant="quiet" wide className="mt-1 -mb-2 text-iron-soft" disabled={busy} onClick={() => { setStored(null); setFresh(blank()); setProblem(null); }}>Start over</Button>}
         </section>
       )}
       {!hasSomething && !meal && (
-        <section className="mat mt-gap">
-          <Button variant="quiet" wide onClick={addByHand}>Add a food by hand</Button>
-        </section>
+        <div className="mx-edge mt-gap"><Button variant="line" wide onClick={addByHand}><PlusIcon className="size-6" />Add a food by hand</Button></div>
       )}
 
       <SpeakOrType inBar listenNow={speakNow} onListening={onListening} purpose="meal" hint="Do roti, ek katori dal, 100 gram paneer" draftKey={`setbolo:words:meal:${meal?.id ?? "new"}:${userId}`}
@@ -229,7 +239,7 @@ export function MealForm({ userId, kindNow, meal, photoUrl, backTo, repeat, sugg
 
       {meal && (
         <>
-          <section className="mat mt-gap"><Button variant="quiet" wide className="text-live" onClick={() => setDeleting(true)}>Delete this meal</Button></section>
+          <div className="mx-edge mt-3"><Button variant="quiet" wide className="text-live" onClick={() => setDeleting(true)}>Delete this meal</Button></div>
           <Sheet open={deleting} onClose={() => setDeleting(false)} title="Delete this meal?" description="Its photo is deleted too. This cannot be undone.">
             <div className="grid gap-2">
               <Button variant="danger" size="big" disabled={busy} onClick={() => startSaving(async () => {

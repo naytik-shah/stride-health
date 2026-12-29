@@ -37,20 +37,20 @@ export function PhotoSuggest({ photo, onConfirm }: { photo: string; onConfirm: (
 
   if (!foods)
     return (
-      <div className="mt-1">
+      <div className="mt-3">
         <Button variant="line" wide disabled={busy} onClick={look}>{busy ? "Looking at the photo" : "Suggest foods from the photo"}</Button>
         {problem && <Notice className="mt-3">{problem}</Notice>}
       </div>
     );
   return (
-    <div className="mt-2">
+    <div className="mt-4 px-2">
       <h2 className="text-title">Which of these did you eat?</h2>
       <p className="text-iron-soft">These are guesses. Tick the right ones and write how much.</p>
       <ul className="mt-1">
         {foods.map((f, i) => (
           <li key={i} className="flex items-center gap-2 py-1">
             <button type="button" role="checkbox" aria-checked={f.yes} onClick={() => change(i, { yes: !f.yes })} className="flex min-h-tap min-w-0 flex-1 items-center gap-3 text-left">
-              <span className={cn("grid size-9 shrink-0 place-items-center rounded-corner border-2", f.yes ? "border-food bg-food text-on-colour" : "border-iron")}>{f.yes && <CheckIcon aria-hidden className="size-6" />}</span>
+              <span className={cn("grid size-9 shrink-0 place-items-center rounded-corner border-2", f.yes ? "border-lift bg-lift text-on-colour" : "border-lift")}>{f.yes && <CheckIcon aria-hidden className="size-6" />}</span>
               <span className="min-w-0 font-semibold break-words">{f.name}</span>
             </button>
             {f.yes && <Input className="w-32 shrink-0" value={f.amount} maxLength={30} aria-label={`${f.name}, how much`} placeholder="1 katori" onChange={(e) => change(i, { amount: e.target.value })} />}
@@ -58,7 +58,7 @@ export function PhotoSuggest({ photo, onConfirm }: { photo: string; onConfirm: (
         ))}
       </ul>
       {problem && <Notice className="mt-2">{problem}</Notice>}
-      <Button variant="food" wide className="mt-2" disabled={busy || !chosen.length} onClick={add}>{busy ? "Thinking" : "Use these foods"}</Button>
+      <Button wide className="mt-2" disabled={busy || !chosen.length} onClick={add}>{busy ? "Thinking" : "Use these foods"}</Button>
       <Button variant="quiet" wide disabled={busy} onClick={() => setFoods(null)}>None of these</Button>
     </div>
   );

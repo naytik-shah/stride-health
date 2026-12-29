@@ -19,13 +19,13 @@ export function RepeatMeal({ kind, repeat, busy, problem, onPick }: {
   const label = MEAL_LABEL[kind].toLowerCase();
   const row = (key: string, title: string | null, items: FoodItem[]) => (
     <li key={key}>
-      <button type="button" disabled={busy} onClick={() => onPick(idFor(`${kind}:${key}`), items)} className="flex min-h-16 w-full items-center gap-3 py-3 text-left active:bg-floor disabled:opacity-45">
+      <button type="button" disabled={busy} onClick={() => onPick(idFor(`${kind}:${key}`), items)} className="flex min-h-16 w-full items-center gap-3 py-3 text-left active:scale-[0.98] disabled:opacity-45">
         <RotateCcwIcon aria-hidden className="size-6 shrink-0 text-food" />
         <span className="min-w-0 flex-1">
           {title && <b className="block">{title}</b>}
           <span className="block break-words">{words(items)}</span>
         </span>
-        <span className="plate-number shrink-0 text-title">{Math.round(totals(items).protein)} g</span>
+        <span className="shrink-0 text-right"><b className="block text-title">{Math.round(totals(items).protein)} g</b><span className="block text-small text-iron-soft">protein</span></span>
       </button>
     </li>
   );
