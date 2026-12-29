@@ -34,7 +34,7 @@ export function HeardSheet({ heard, said, exercises, draftKey, onChange, onConfi
         footer={
           <div className="space-y-2">
             {(unnamed || missing) && sets > 0 && (
-              <p role="status" className="font-semibold">{unnamed ? "Choose the exercise marked yellow." : "Fill the yellow boxes."}</p>
+              <p role="status" className="font-bold">{unnamed ? "Choose the exercise marked yellow." : "Fill the yellow boxes."}</p>
             )}
             {sets > 0 && (
               <Button variant="lift" size="big" wide disabled={unnamed || missing} onClick={onConfirm}>
@@ -54,16 +54,16 @@ export function HeardSheet({ heard, said, exercises, draftKey, onChange, onConfi
         }
       >
         {heard.exercises.map((e, i) => (
-          <section key={i} className="border-b py-2 last:border-0">
+          <section key={i} className="mb-gap rounded-corner-big bg-mat px-4 py-2">
             <button
               type="button"
-              className={`min-h-tap w-full rounded-corner text-left text-title font-bold ${e.exerciseId ? "" : "border-2 border-iron bg-flag px-3"}`}
+              className={`min-h-tap w-full rounded-corner py-1 text-left text-title font-bold ${e.exerciseId ? "" : "border-2 border-lift bg-flag px-3"}`}
               onClick={() => setPicking(i)}
             >
               {e.name}
-              <span className="block text-small font-medium">{e.exerciseId ? "Tap to change the exercise" : "Not in your list. Tap to choose or add it."}</span>
+              <span className="block text-small font-normal">{e.exerciseId ? "Tap to change the exercise" : "Not in your list. Tap to choose or add it."}</span>
             </button>
-            <ul>
+            <ul className="divide-y">
               {e.sets.map((s, j) => (
                 <SetRow key={j} index={j} name={e.name} set={s}
                   onChange={(next) => update(i, { sets: e.sets.map((x, k) => (k === j ? next : x)) })}

@@ -46,10 +46,10 @@ export function BottomNav() {
       <Sheet centred open={choosing} onClose={() => setChoosing(false)} title="What are you logging?">
         <div className="grid grid-cols-2 gap-gap pt-2">
           {CHOICES.map(({ href, label, say, icon: Icon, look }) => (
-            <Link key={href} href={href} onClick={() => setChoosing(false)} className={cn("flex min-h-41 flex-col items-center justify-center gap-2 rounded-corner-big px-3 py-5 text-center active:scale-[0.98]", look)}>
+            <Link key={href} href={href} onClick={() => setChoosing(false)} className={cn("flex min-h-41 flex-col items-center justify-center gap-2.5 rounded-corner-big px-2 py-5 text-center active:scale-[0.98]", look)}>
               <Icon aria-hidden className="size-9" />
               <b className="text-[1.625rem] leading-none">{label}</b>
-              <span className="text-body text-balance">“{say}”</span>
+              <span className="text-small text-balance">“{say}”</span>
             </Link>
           ))}
         </div>

@@ -47,21 +47,21 @@ export function ListenToday() {
 
   const { stage, language, text, problem } = state;
   return (
-    <div className="mt-5 border-t pt-4">
-      <h2 className="flex items-center gap-2 text-title"><Volume2Icon aria-hidden className="size-6" />Listen to today</h2>
+    <div className="mt-5">
+      <h2 className="flex items-center justify-center gap-2.5 text-body font-bold"><Volume2Icon aria-hidden className="size-6" />Listen to today</h2>
       {stage === "playing" ? (
-        <Button variant="line" wide className="mt-2" onClick={stop}><SquareIcon className="size-5 fill-current" />Stop</Button>
+        <Button variant="line" wide className="mt-3" onClick={stop}><SquareIcon className="size-5 fill-current" />Stop</Button>
       ) : stage === "tap" ? (
-        <Button wide className="mt-2" onClick={() => { void player.current?.play().then(() => setState({ stage: "playing", language, text })).catch(() => setState({ stage: "idle", text, problem: "The sound could not be played. You can read it here." })); }}>Play</Button>
+        <Button wide className="mt-3" onClick={() => { void player.current?.play().then(() => setState({ stage: "playing", language, text })).catch(() => setState({ stage: "idle", text, problem: "The sound could not be played. You can read it here." })); }}>Play</Button>
       ) : (
-        <div className="mt-2 grid grid-cols-2 gap-2">
+        <div className="mt-3 grid grid-cols-2 gap-gap">
           {(["hi", "en"] as const).map((l) => (
             <Button key={l} variant="line" lang={l} disabled={stage === "getting"} onClick={() => void listen(l)}>{stage === "getting" && language === l ? (l === "hi" ? "रुकिए" : "Getting it") : l === "hi" ? "हिन्दी" : "English"}</Button>
           ))}
         </div>
       )}
       {problem && <Notice className="mt-3">{problem}</Notice>}
-      {text && <p role="status" className="mt-3">{text}</p>}
+      {text && <p role="status" className="mt-3 px-2">{text}</p>}
     </div>
   );
 }

@@ -29,14 +29,14 @@ export function SupplementTicks({ list, clock }: { list: Supplement[]; clock: st
   };
   const time = (s: Supplement) => friendlyClock(s.at_time.slice(0, 5));
   return (
-    <section className="mat mb-2">
+    <section className="mat mt-gap">
       <h2 className="text-title">Supplements</h2>
       {problem && <Notice className="mt-2">{problem}</Notice>}
       <ul>
         {now.map((s) => (
           <li key={s.id}>
             <button type="button" role="checkbox" aria-checked={s.taken} onClick={() => set(s)} className="flex min-h-14 w-full items-center gap-3 text-left">
-              <span className={cn("grid size-9 shrink-0 place-items-center rounded-corner border-2", s.taken ? "border-food bg-food text-on-colour" : "border-iron")}>{s.taken && <CheckIcon aria-hidden className="size-6" />}</span>
+              <span className={cn("grid size-9 shrink-0 place-items-center rounded-corner border-2", s.taken ? "border-lift bg-lift text-on-colour" : "border-lift")}>{s.taken && <CheckIcon aria-hidden className="size-6" />}</span>
               <span className={cn("min-w-0 flex-1 break-words", s.taken ? "text-iron-soft" : "font-bold")}>{s.name}</span>
               <span className="shrink-0 text-small text-iron-soft">{s.taken ? "Taken" : time(s)}</span>
             </button>

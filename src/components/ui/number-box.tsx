@@ -34,8 +34,8 @@ export function NumberBox({ value, onChange, label, whole = false, needed = fals
         onChange(readNumber(next));
       }}
       className={cn(
-        "plate-number min-w-0 rounded-corner border-2 text-center text-title text-iron focus:border-lift focus:bg-mat focus:outline-3 focus:outline-now",
-        bare ? "min-h-tap border-transparent bg-transparent" : "min-h-14 border-lift bg-mat",
+        "min-w-0 rounded-corner border-2 text-center text-title text-iron focus:border-lift focus:bg-mat focus:outline-3 focus:outline-now",
+        bare ? "min-h-tap border-transparent bg-transparent font-bold tabular-nums" : "min-h-14 border-lift bg-mat font-bold tabular-nums",
         "aria-invalid:border-lift aria-invalid:bg-flag aria-invalid:placeholder:text-iron",
         className,
       )}

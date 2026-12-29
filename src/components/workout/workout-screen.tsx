@@ -13,10 +13,11 @@ import type { HeardWorkout, PreviousEntry } from "@/lib/ai/schemas";
 import { callApi, useDraft } from "@/lib/client";
 import { addHeard, changeTo, goTo, newDraft, readWorkoutDraft, removeExercise, setsOf, workoutKey } from "@/lib/logic/draft";
 import { clockOf, dayName, dayOf, friendlyClock } from "@/lib/logic/time";
-import { describeSets, prefillSet, whatIsMissing, type DraftSet, type Exercise, type LastSets, type WorkoutDraft } from "@/lib/logic/workout";
+import { prefillSet, whatIsMissing, type DraftSet, type Exercise, type LastSets, type WorkoutDraft } from "@/lib/logic/workout";
 import type { Routine } from "@/lib/data";
 import { ExercisePicker } from "./exercise-picker";
 import { HeardSheet } from "./heard-sheet";
+import { LastTime } from "./last-time";
 import { SetRow } from "./set-row";
 import { Stepper } from "./stepper";
 
@@ -54,15 +55,15 @@ function StartWorkout({ routines, exercises, setDraft }: Props & { setDraft: (d:
           {routines.map((r) => (
             <li key={r.id} className="flex items-center gap-3 py-3">
               <div className="min-w-0 flex-1">
-                <h3 className="truncate text-body">{r.name}</h3>
+                <h3 className="truncate text-body font-bold">{r.name}</h3>
                 <p className="line-clamp-2 text-small text-iron-soft">{names(r)}</p>
               </div>
-              <Link href={`/workout/routines/${r.id}`} aria-label={`Edit ${r.name}`} className="grid min-h-tap place-items-center px-2 font-semibold underline underline-offset-4">Edit</Link>
+              <Link href={`/workout/routines/${r.id}`} aria-label={`Edit ${r.name}`} className="grid min-h-tap place-items-center px-2 font-bold">Edit</Link>
               <Button variant="lift" aria-label={`Start ${r.name}`} onClick={() => setDraft(newDraft(crypto.randomUUID(), new Date(), r))}>Start</Button>
             </li>
           ))}
         </ul>
-        <Button asChild variant="line" wide className="mt-3"><Link href="/workout/routines/new"><PlusIcon className="size-5" />New routine</Link></Button>
+        <Button asChild variant="line" wide className="mt-3"><Link href="/workout/routines/new"><PlusIcon className="size-6" />New routine</Link></Button>
       </section>
     </>
   );
@@ -107,17 +108,18 @@ function ActiveWorkout({ userId, zone, today, exercises: given, last, draft, set
       <TopBar title={draft.title} note={`Started ${friendlyClock(clockOf(draft.startedAt, zone))}`} />
 
       {entry && exercise ? (
-        <section className="mat pt-3" aria-label="Current exercise">
-          <div className="flex items-start justify-between gap-2">
-            <h2 className="pt-1.5 text-[1.85rem] leading-none">{exercise.name}</h2>
-            <Button variant="quiet" className="-mr-2 px-2" onClick={() => setPicking("change")}>Change</Button>
+        <>
+        <section className="deep-card" aria-label="Current exercise">
+          <div className="mb-4 flex items-start justify-between gap-3">
+            <h2 className="wide-title min-w-0 pt-2 text-[1.875rem] leading-[1.05] break-words">{exercise.name}</h2>
+            <button type="button" className="-mr-1 min-h-tap shrink-0 px-1 font-bold underline underline-offset-4" onClick={() => setPicking("change")}>Change</button>
           </div>
-          <p className="text-iron-soft">
-            {lastTime ? <>{dayName(dayOf(lastTime.finished_at, zone), today) === "Today" ? "Earlier today" : `Last time, ${dayName(dayOf(lastTime.finished_at, zone), today)}`}: <b className="text-iron">{describeSets(lastTime.sets)}</b></> : "First time here. These numbers will be ready next time."}
-          </p>
-
+          {lastTime ? <LastTime when={dayName(dayOf(lastTime.finished_at, zone), today) === "Today" ? "Earlier today" : `Last time, ${dayName(dayOf(lastTime.finished_at, zone), today)}`} sets={lastTime.sets} />
+            : <p className="text-small text-deep-soft">First time here. These numbers will be ready next time.</p>}
+        </section>
+        <section className="mat mt-gap" aria-label="Sets">
           {entry.sets.length > 0 && (
-            <ul className="mt-2 border-y">
+            <ul className="-mt-2 mb-2 divide-y border-b">
               {entry.sets.map((s, i) => (
                 <SetRow key={i} index={i} name={exercise.name} set={s}
                   onChange={(changed) => setDraft(setsOf(draft, draft.current, entry.sets.map((x, j) => (j === i ? changed : x))))}
@@ -126,19 +128,20 @@ function ActiveWorkout({ userId, zone, today, exercises: given, last, draft, set
             </ul>
           )}
 
-          <div className="mt-3 grid grid-cols-2 gap-4">
-            <Stepper whole label="Reps" step={1} value={nextSet.reps} onChange={(reps) => changeNext({ ...nextSet, reps })}><span className="font-semibold">reps</span></Stepper>
+          <div className="grid grid-cols-2 gap-4">
+            <Stepper whole label="Reps" step={1} value={nextSet.reps} onChange={(reps) => changeNext({ ...nextSet, reps })}><span className="font-bold">reps</span></Stepper>
             {nextSet.bodyweight ? (
               <div className="flex flex-col">
                 <p className="flex h-18 items-center justify-center text-title font-bold">Bodyweight</p>
-                <div className="mb-1 min-h-8" />
-                <Button variant="plain" className="min-h-16 bg-floor" onClick={() => changeNext({ ...nextSet, bodyweight: false })}>Add weight</Button>
+                <Button variant="plain" className="mt-1 min-h-16 bg-lift-wash" onClick={() => changeNext({ ...nextSet, bodyweight: false })}>Add weight</Button>
               </div>
             ) : (
-              <Stepper label="Weight" step={step} value={nextSet.weight} onChange={(weight) => changeNext({ ...nextSet, weight })}>
-                <button type="button" aria-label={`Unit is ${nextSet.unit}. Tap to change`} className="-my-2 min-h-tap px-3 font-semibold underline decoration-line decoration-2 underline-offset-4" onClick={() => changeNext({ ...nextSet, unit: nextSet.unit === "kg" ? "lb" : "kg" })}>{nextSet.unit}</button>
-                <button type="button" className="-my-2 min-h-tap px-2 text-small text-iron-soft underline underline-offset-4" onClick={() => changeNext({ ...nextSet, weight: null, bodyweight: true })}>no weight</button>
-              </Stepper>
+              <div>
+                <Stepper label="Weight" step={step} value={nextSet.weight} onChange={(weight) => changeNext({ ...nextSet, weight })}>
+                  <button type="button" aria-label={`Unit is ${nextSet.unit}. Tap to change`} className="min-h-tap min-w-tap pr-3 text-left font-bold" onClick={() => changeNext({ ...nextSet, unit: nextSet.unit === "kg" ? "lb" : "kg" })}>{nextSet.unit}</button>
+                </Stepper>
+                <button type="button" className="min-h-tap w-full text-small text-iron-soft" onClick={() => changeNext({ ...nextSet, weight: null, bodyweight: true })}>no weight</button>
+              </div>
             )}
           </div>
           {missing && <p role="alert" className="mt-2 font-semibold text-live">Set the {whatIsMissing(nextSet) ?? "reps"} first.</p>}
@@ -150,8 +153,9 @@ function ActiveWorkout({ userId, zone, today, exercises: given, last, draft, set
             Add set {entry.sets.length + 1}
           </Button>
         </section>
+        </>
       ) : (
-        <section className="mat py-8">
+        <section className="mat">
           <h2 className="text-title">What are you doing first?</h2>
           <p className="mt-1 mb-4 text-iron-soft">Say your first set with the mic below, or choose an exercise.</p>
           <Button variant="lift" size="big" wide onClick={() => setPicking("add")}>Choose an exercise</Button>
@@ -160,24 +164,24 @@ function ActiveWorkout({ userId, zone, today, exercises: given, last, draft, set
       )}
 
       {draft.exercises.length > 0 && <section className="mat mt-gap" aria-label="All exercises">
-          <ul className="-mt-2 mb-3 divide-y">
+          <ul className="-mt-2 mb-4 divide-y">
             {draft.exercises.map((e, i) => {
               const name = exercises.find((x) => x.id === e.exerciseId)?.name ?? "Exercise";
               const gaps = e.sets.some(whatIsMissing);
               return (
                 <li key={e.exerciseId} className="flex items-center">
                   <button type="button" aria-current={i === draft.current} className="flex min-h-14 min-w-0 flex-1 items-center justify-between gap-3 text-left" onClick={() => { setDraft({ ...draft, current: i }); setMissing(false); scrollTo({ top: 0, behavior: "smooth" }); }}>
-                    <span className={i === draft.current ? "font-bold text-lift" : "font-semibold"}>{name}</span>
-                    <span className={gaps ? "rounded bg-flag px-1.5 font-semibold" : "text-iron-soft"}>{gaps ? "number missing" : e.sets.length ? `${e.sets.length} ${e.sets.length === 1 ? "set" : "sets"}` : "not started"}</span>
+                    <span className="flex min-w-0 items-center gap-2.5 font-bold">{i === draft.current && <span aria-hidden className="size-2.5 shrink-0 rounded-full bg-now" />}{name}</span>
+                    <span className={gaps ? "shrink-0 rounded-corner-plate bg-flag px-2 font-bold" : "shrink-0 text-iron-soft"}>{gaps ? "number missing" : e.sets.length ? `${e.sets.length} ${e.sets.length === 1 ? "set" : "sets"}` : "not started"}</span>
                   </button>
                   {e.sets.length ? null
-                    : <Button variant="plain" size="icon" aria-label={`Remove ${name} from today`} className="text-iron-soft" onClick={() => setDraft(removeExercise(draft, i))}><Trash2Icon className="size-5" /></Button>}
+                    : <Button variant="plain" size="icon" aria-label={`Remove ${name} from today`} className="-mr-3 text-iron-soft" onClick={() => setDraft(removeExercise(draft, i))}><Trash2Icon className="size-6" /></Button>}
                 </li>
               );
             })}
           </ul>
-        <Button variant="line" wide onClick={() => setPicking("add")}><PlusIcon className="size-5" />Add exercise</Button>
-        {total > 0 && !hasGaps && <Button asChild size="big" wide className="mt-3"><Link href="/workout/review">Complete session</Link></Button>}
+        <Button variant="line" wide onClick={() => setPicking("add")}><PlusIcon className="size-6" />Add exercise</Button>
+        {total > 0 && !hasGaps && <Button asChild variant="iron" size="big" wide className="mt-3"><Link href="/workout/review">Complete session</Link></Button>}
         {hasGaps && <p className="mt-3 font-semibold">Fill the yellow boxes to complete the session.</p>}
         <Button variant="quiet" wide className="mt-1 text-iron-soft" onClick={() => (total ? setThrowing(true) : setDraft(null))}>{total ? "Throw away this workout" : "Go back"}</Button>
       </section>}
@@ -197,7 +201,7 @@ function ActiveWorkout({ userId, zone, today, exercises: given, last, draft, set
           onConfirm={() => { setDraft(addHeard(draft, heard.result)); setHeard(null); setNext(null); }}
         />
       )}
-      <ExercisePicker open={picking !== "no"} exercises={exercises} onClose={() => setPicking("no")} onPick={(e) => {
+      <ExercisePicker open={picking !== "no"} exercises={exercises} last={last} onClose={() => setPicking("no")} onPick={(e) => {
         setAdded((list) => [...list, e]);
         setDraft(picking === "change" ? changeTo(draft, e.id) : goTo(draft, e.id));
         setPicking("no");

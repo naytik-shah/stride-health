@@ -192,3 +192,8 @@ export function numbersLine(n: { protein: number | null; carbs: number | null; f
   return [parts, words && words.charAt(0).toUpperCase() + words.slice(1)].filter(Boolean).join(". ");
 }
 export const itemNumbers = (i: FoodItem) => numbersLine({ protein: i.protein_g, carbs: i.carbs_g ?? null, fat: i.fat_g ?? null, calories: i.calories });
+
+/** "19 g protein, 305 calories". Carbs and fat are still saved, but the screens do not show them for now. */
+export function shortNumbers(protein: number | null, calories: number | null): string {
+  return [protein === null ? "Protein not recorded" : `${Math.round(protein)} g protein`, calories === null ? "calories not recorded" : `${Math.round(calories).toLocaleString("en-IN")} calories`].join(", ");
+}

@@ -31,11 +31,11 @@ export function SendToTrainer({ day, trainer, empty }: { day: string; trainer: s
   };
   return (
     <div>
-      <Button size="big" wide disabled={busy || empty} onClick={send}><SendIcon className="size-6" />{busy ? "Writing the message" : `Send to ${trainer || "trainer"}`}</Button>
-      {empty && <p className="mt-2 text-iron-soft">Log a set or a meal first. Then one tap opens WhatsApp with the day written out.</p>}
+      <Button variant="iron" size="big" wide disabled={busy || empty} onClick={send}><SendIcon className="size-6" />{busy ? "Writing the message" : `Send to ${trainer || "trainer"}`}</Button>
+      {empty && <p className="mt-3 px-2 text-center text-iron-soft">Log a set or a meal first. Then one tap opens WhatsApp with the day written out.</p>}
       {problem && <Notice className="mt-3">{problem}</Notice>}
       {message && (
-        <div className="mt-3">
+        <div className="mt-3 px-2">
           <p>If WhatsApp did not open, open it again or copy the message.</p>
           <div className="flex gap-4">
             <Button asChild variant="quiet" className="px-0"><a href={whatsappUrl(message)}>Open WhatsApp</a></Button>
@@ -43,7 +43,7 @@ export function SendToTrainer({ day, trainer, empty }: { day: string; trainer: s
               try { await navigator.clipboard.writeText(message); setCopied(true); } catch { setProblem("Copying is blocked here. Hold your finger on the message below to copy it."); }
             }}>{copied ? "Copied" : "Copy message"}</Button>
           </div>
-          <pre className="mt-1 rounded-corner bg-floor p-3 font-sans text-small whitespace-pre-wrap break-words select-text">{message}</pre>
+          <pre className="mt-1 rounded-corner bg-mat p-3.5 font-sans text-small whitespace-pre-wrap break-words select-text">{message}</pre>
         </div>
       )}
     </div>
