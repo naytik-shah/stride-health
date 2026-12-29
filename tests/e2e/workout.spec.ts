@@ -229,6 +229,6 @@ test("exercise list: filters, and last time's weight. Features kept for later ar
   for (const path of ["/today", "/history"]) {
     await page.goto(path);
     await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
-    await expect(page.getByText(/streak|badge|carbs|\bfat\b/i)).toHaveCount(0);
+    expect(await page.locator("body").innerText()).not.toMatch(/streak|badge|carbs|\bfat\b/i);
   }
 });

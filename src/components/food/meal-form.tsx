@@ -234,9 +234,6 @@ export function MealForm({ userId, kindNow, meal, photoUrl, backTo, repeat, sugg
         <div className="mx-edge mt-gap"><Button variant="line" wide onClick={addByHand}><PlusIcon className="size-6" />Add a food by hand</Button></div>
       )}
 
-      <SpeakOrType inBar listenNow={speakNow} onListening={onListening} purpose="meal" hint="Do roti, ek katori dal, 100 gram paneer" draftKey={`setbolo:words:meal:${meal?.id ?? "new"}:${userId}`}
-        onText={understand} manual={{ label: "Enter it by hand", go: addByHand }} />
-
       {meal && (
         <>
           <div className="mx-edge mt-3"><Button variant="quiet" wide className="text-live" onClick={() => setDeleting(true)}>Delete this meal</Button></div>
@@ -253,6 +250,10 @@ export function MealForm({ userId, kindNow, meal, photoUrl, backTo, repeat, sugg
           </Sheet>
         </>
       )}
+
+      {/* Last on purpose: it leaves room, so nothing above is hidden behind it. */}
+      <SpeakOrType inBar listenNow={speakNow} onListening={onListening} purpose="meal" hint="Do roti, ek katori dal, 100 gram paneer" draftKey={`setbolo:words:meal:${meal?.id ?? "new"}:${userId}`}
+        onText={understand} manual={{ label: "Enter it by hand", go: addByHand }} />
     </>
   );
 }

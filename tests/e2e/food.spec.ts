@@ -120,7 +120,7 @@ test("log a meal, see protein left, send to trainer, stop the link", async ({ pa
   await page.getByRole("button", { name: "Change Dal" }).click();
   await page.getByLabel("Dal, amount").fill("2");
   await page.getByRole("button", { name: "Save changes" }).click();
-  await expect(page.getByText("Dal, 2 katori", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Dinner/ })).toContainText("Dal, 2 katori");
   await page.getByRole("link", { name: /Dinner/ }).click();
   await page.getByRole("button", { name: "Delete this meal" }).click();
   await page.getByRole("button", { name: "Delete meal" }).click();

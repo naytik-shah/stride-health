@@ -140,6 +140,9 @@ test("nothing is hidden behind the bar or the mic, and everything is big enough 
   await page.locator('a[aria-label*="workout and food"]').last().click();
   await expect(page).toHaveURL(/history\/2/);
   await check("one day");
+  await page.getByRole("link", { name: /Dinner|Lunch|Breakfast|Snack/ }).first().click();
+  await expect(page.getByRole("button", { name: "Delete this meal" })).toBeVisible();
+  await check("edit meal");
   await page.goto("/workout");
   await page.getByRole("button", { name: "Start Leg day" }).click();
   await page.getByRole("button", { name: "Add set 1" }).click();

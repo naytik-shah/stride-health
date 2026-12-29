@@ -158,7 +158,7 @@ export function SpeakOrType({ purpose, hint, inBar = false, listenNow = false, o
   return (
     <>
       {/* Room, so the last thing on the page is never hidden behind the box. */}
-      <div aria-hidden className="h-26" />
+      <div aria-hidden className={problem ? "h-66" : "h-26"} />
       <div className="fixed inset-x-0 bottom-[calc(var(--nav-height)+env(safe-area-inset-bottom))] z-10 border-t bg-mat pt-3 pb-11">
         <div className="mx-auto max-w-page px-edge">{body}</div>
       </div>

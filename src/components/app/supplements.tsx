@@ -73,7 +73,7 @@ export function SupplementSettings({ on, list }: { on: boolean; list: Supplement
               {list.map((s) => (
                 <li key={s.id} className="flex items-center gap-3 py-1">
                   <span className="min-w-0 flex-1 break-words"><b>{s.name}</b> <span className="text-iron-soft">{friendlyClock(s.at_time.slice(0, 5))}</span></span>
-                  <Button variant="plain" size="icon" aria-label={`Remove ${s.name}`} disabled={busy} onClick={() => { setProblem(null); start(async () => { const r = await trySave(() => removeSupplement(s.id)); if (!r.ok) setProblem(r.message); }); }}><Trash2Icon className="size-5" /></Button>
+                  <Button variant="plain" size="icon" className="-mr-3 text-iron-soft" aria-label={`Remove ${s.name}`} disabled={busy} onClick={() => { setProblem(null); start(async () => { const r = await trySave(() => removeSupplement(s.id)); if (!r.ok) setProblem(r.message); }); }}><Trash2Icon className="size-6" /></Button>
                 </li>
               ))}
             </ul>

@@ -23,3 +23,5 @@
 | B4 | Supplements | working | Off by default |
 | B5 | Repeat a meal | working | Same as yesterday, or one tap on a recent meal, with Undo |
 | B6 | Photo suggestions | partly working | Built and tested with fake answers, but switched off. Needs the PRD test on 10 real meal photos first |
+
+- New design (branch new-design): working. All checks pass. Not merged into main, waiting for a yes.

@@ -46,3 +46,10 @@ The ones marked **check** are worth a look from you. All of them can be changed.
 - Exercise photos, muscles and steps live in the code, not in the database.
 - A friend's streak counts only workouts finished after they joined the group, because the group never sees earlier ones. It can be lower than the streak on their own home page.
 - The heaviest set counts as a best. Bodyweight sets have no weight, so they never do.
+
+## New design (branch new-design, 29 Dec 2026)
+- The look follows design/DESIGN.md. Colours, type and spacing are all in `src/app/theme.css`.
+- Hidden for now, not deleted: carbs, fat, streak, personal bests, badges, exercise photos and exercise steps. Carbs and fat are still saved. The code waits in `components/app/progress.tsx`, `components/workout/exercise-details.tsx` and `numbersLine` in `lib/logic/food.ts`.
+- One mic: it lives in the bottom bar. `SpeakOrType` with `inBar` puts its own mic there, so there are never two.
+- `?speak=1` means "start listening". It is taken out of the address at once, so a refresh does not listen again.
+- Friends has no tab any more (the design has 4 tabs). It opens from the bottom of Today and from Settings.
