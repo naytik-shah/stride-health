@@ -1,10 +1,12 @@
 "use client";
 
-import { ChevronRightIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { PlusIcon, Trash2Icon } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { InBar, MicButton } from "@/components/app/mic-button";
 import { SpeakOrType } from "@/components/app/speak-or-type";
 import { TopBar } from "@/components/app/top-bar";
+import { useSpeakNow } from "@/components/app/use-speak-now";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import type { HeardWorkout, PreviousEntry } from "@/lib/ai/schemas";
@@ -18,12 +20,23 @@ import { HeardSheet } from "./heard-sheet";
 import { SetRow } from "./set-row";
 import { Stepper } from "./stepper";
 
-interface Props { userId: string; zone: string; today: string; exercises: Exercise[]; routines: Routine[]; last: LastSets; ideas: Record<string, string> }
+interface Props { userId: string; zone: string; today: string; exercises: Exercise[]; routines: Routine[]; last: LastSets }
 
 export function WorkoutScreen(props: Props) {
   const [draft, setDraft, ready] = useDraft<WorkoutDraft>(workoutKey(props.userId), readWorkoutDraft);
-  if (!ready) return <div role="status" className="bg-mat p-edge text-title font-bold text-iron-soft">Opening your workout</div>;
-  return draft ? <ActiveWorkout {...props} draft={draft} setDraft={setDraft} /> : <StartWorkout {...props} setDraft={setDraft} />;
+  const { speakNow, ask, done } = useSpeakNow();
+  // The mic on another screen brought the user here. Without a running workout, an empty one is started for them.
+  const startEmpty = ready && speakNow && !draft;
+  useEffect(() => { if (startEmpty) setDraft(newDraft(crypto.randomUUID(), new Date())); }, [startEmpty, setDraft]);
+
+  if (!ready || startEmpty) return <div role="status" className="px-5 pt-5 text-title font-bold text-iron-soft">Opening your workout</div>;
+  if (draft) return <ActiveWorkout {...props} draft={draft} setDraft={setDraft} listenNow={speakNow} onListening={done} />;
+  return (
+    <>
+      <StartWorkout {...props} setDraft={setDraft} />
+      <InBar><MicButton label="Say a set" onClick={ask} /></InBar>
+    </>
+  );
 }
 
 function StartWorkout({ routines, exercises, setDraft }: Props & { setDraft: (d: WorkoutDraft) => void }) {
@@ -55,7 +68,9 @@ function StartWorkout({ routines, exercises, setDraft }: Props & { setDraft: (d:
   );
 }
 
-function ActiveWorkout({ userId, zone, today, exercises: given, last, ideas, draft, setDraft }: Props & { draft: WorkoutDraft; setDraft: (d: WorkoutDraft | null) => void }) {
+function ActiveWorkout({ userId, zone, today, exercises: given, last, draft, setDraft, listenNow, onListening }: Props & {
+  draft: WorkoutDraft; setDraft: (d: WorkoutDraft | null) => void; listenNow: boolean; onListening: () => void;
+}) {
   const [added, setAdded] = useState<Exercise[]>([]);
   const exercises = [...given, ...added.filter((a) => !given.some((g) => g.id === a.id))];
   const [picking, setPicking] = useState<"no" | "add" | "change">("no");
@@ -99,7 +114,6 @@ function ActiveWorkout({ userId, zone, today, exercises: given, last, ideas, dra
           </div>
           <p className="text-iron-soft">
             {lastTime ? <>{dayName(dayOf(lastTime.finished_at, zone), today) === "Today" ? "Earlier today" : `Last time, ${dayName(dayOf(lastTime.finished_at, zone), today)}`}: <b className="text-iron">{describeSets(lastTime.sets)}</b></> : "First time here. These numbers will be ready next time."}
-            {ideas[entry.exerciseId] && <span className="block">Try {ideas[entry.exerciseId]} if it felt easy.</span>}
           </p>
 
           {entry.sets.length > 0 && (
@@ -156,7 +170,7 @@ function ActiveWorkout({ userId, zone, today, exercises: given, last, ideas, dra
                     <span className={i === draft.current ? "font-bold text-lift" : "font-semibold"}>{name}</span>
                     <span className={gaps ? "rounded bg-flag px-1.5 font-semibold" : "text-iron-soft"}>{gaps ? "number missing" : e.sets.length ? `${e.sets.length} ${e.sets.length === 1 ? "set" : "sets"}` : "not started"}</span>
                   </button>
-                  {e.sets.length ? <span className="grid size-tap place-items-center"><ChevronRightIcon aria-hidden className="size-5 text-iron-soft" /></span>
+                  {e.sets.length ? null
                     : <Button variant="plain" size="icon" aria-label={`Remove ${name} from today`} className="text-iron-soft" onClick={() => setDraft(removeExercise(draft, i))}><Trash2Icon className="size-5" /></Button>}
                 </li>
               );
@@ -168,15 +182,11 @@ function ActiveWorkout({ userId, zone, today, exercises: given, last, ideas, dra
         <Button variant="quiet" wide className="mt-1 text-iron-soft" onClick={() => (total ? setThrowing(true) : setDraft(null))}>{total ? "Throw away this workout" : "Go back"}</Button>
       </section>}
 
-      {/* Room so the last button is never hidden behind the voice box. */}
-      <div aria-hidden className="h-32" />
-      <div className="fixed inset-x-0 bottom-[calc(var(--nav-height)+env(safe-area-inset-bottom))] z-10 mx-auto max-w-page border-t bg-mat px-edge py-2.5">
-        {!heard && (
-          <SpeakOrType purpose="workout" tone="lift" hint="Teen set leg press, 15 reps, 40 kilo" draftKey={`setbolo:words:workout:${userId}`}
-            exercises={draft.exercises.map((e) => e.exerciseId)} onText={understand}
-            manual={{ label: "Enter it by hand", go: () => (entry ? scrollTo({ top: 0, behavior: "smooth" }) : setPicking("add")) }} />
-        )}
-      </div>
+      {!heard && (
+        <SpeakOrType inBar listenNow={listenNow} onListening={onListening} purpose="workout" hint="Teen set leg press, 15 reps, 40 kilo" draftKey={`setbolo:words:workout:${userId}`}
+          exercises={draft.exercises.map((e) => e.exerciseId)} onText={understand}
+          manual={{ label: "Enter it by hand", go: () => (entry ? scrollTo({ top: 0, behavior: "smooth" }) : setPicking("add")) }} />
+      )}
 
       {heard && (
         <HeardSheet

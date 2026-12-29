@@ -46,7 +46,7 @@ export function HeardSheet({ heard, said, exercises, draftKey, onChange, onConfi
               <Button variant="quiet" className="px-1" onClick={onClose}>Throw away</Button>
             </div>
             {correcting && (
-              <SpeakOrType purpose="workout" tone="lift" hint="Nahi, 45 kilo" draftKey={draftKey}
+              <SpeakOrType purpose="workout" hint="Nahi, 45 kilo" draftKey={draftKey}
                 onText={async (t) => { await onText(t); setCorrecting(false); }}
                 manual={{ label: "Change it by hand above", go: () => setCorrecting(false) }} />
             )}

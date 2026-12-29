@@ -1,12 +1,13 @@
 "use client";
 
-import { ArrowUpIcon, LoaderCircleIcon, MicIcon, SquareIcon } from "lucide-react";
+import { ArrowUpIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { APP } from "@/config/app";
 import { CallFailed, callApi, useDraft } from "@/lib/client";
+import { InBar, MicButton } from "./mic-button";
 import { RECORDER_MESSAGE, useRecorder } from "./use-recorder";
 
 type Stage = "idle" | "hearing" | "thinking";
@@ -14,11 +15,15 @@ type Stage = "idle" | "hearing" | "thinking";
 /**
  * One box for speaking and typing. Speech is turned into text, the text is put in the box, then `onText` works on it.
  * If anything fails, the words stay in the box and the recording can be sent again.
+ * With `inBar` the mic sits in the middle of the bottom bar and the box just above the bar. Without it, both are side by side.
  */
-export function SpeakOrType({ purpose, hint, tone, draftKey, exercises, onText, manual }: {
+export function SpeakOrType({ purpose, hint, inBar = false, listenNow = false, onListening, draftKey, exercises, onText, manual }: {
   purpose: "workout" | "meal";
   hint: string;
-  tone: "lift" | "food";
+  inBar?: boolean;
+  /** Start listening without a tap on this mic: the user already tapped the mic on another screen. */
+  listenNow?: boolean;
+  onListening?: () => void;
   draftKey: string;
   exercises?: string[];
   /** Resolves when the words were understood. Throws CallFailed when not. */
@@ -86,25 +91,38 @@ export function SpeakOrType({ purpose, hint, tone, draftKey, exercises, onText, 
   const mic = useRecorder(hear, onProblem);
   const live = mic.state === "on";
   const busy = stage !== "idle" || mic.state === "starting";
-  const colour = tone === "lift" ? "bg-lift" : "bg-food";
   const left = Math.max(0, Math.ceil(APP.maxRecordingSeconds - mic.seconds));
 
-  return (
-    <div>
+  const { start } = mic;
+  useEffect(() => {
+    if (!listenNow) return;
+    const soon = setTimeout(() => { onListening?.(); setProblem(null); void start(); }, 0);
+    return () => clearTimeout(soon);
+  }, [listenNow, onListening, start]);
+
+  const button = (
+    <MicButton
+      label={inBar ? (purpose === "meal" ? "Say a meal" : "Say a set") : undefined}
+      state={live ? "live" : busy ? "busy" : "ready"}
+      onClick={() => { if (live) return mic.stop(); setProblem(null); void start(); }}
+    />
+  );
+  const body = (
+    <>
       {problem && (
         <Notice className="mb-3">
           <p>{problem}</p>
-          <div className="-mb-1 flex flex-wrap gap-x-4">
+          <div className="-mb-1 flex flex-wrap gap-x-5">
             {unsent && stage === "idle" && <Button variant="quiet" className="px-0" onClick={() => void hear(unsent)}>Send recording again</Button>}
             {failedOnce && <Button variant="quiet" className="px-0" onClick={manual.go}>{manual.label}</Button>}
           </div>
         </Notice>
       )}
-      <div className="flex items-end gap-3">
-        <div className={cn("relative min-w-0 flex-1 rounded-corner border-2 bg-mat", live ? "border-live" : "border-iron")}>
+      <div className="flex items-center gap-3">
+        <div className={cn("min-w-0 flex-1 rounded-corner border-2 bg-mat has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-now", live ? "border-live" : "border-lift")}>
           {live || busy ? (
-            <div role="status" className="flex min-h-18 flex-col justify-center px-3 py-2">
-              <p className="text-title font-bold">
+            <div role="status" className="flex min-h-13 flex-col justify-center px-3.5 py-1.5">
+              <p className="font-bold">
                 {live ? "Listening" : mic.state === "starting" ? "Opening the mic" : stage === "hearing" ? "Writing down your words" : "Thinking"}
               </p>
               <p className="line-clamp-2 text-small text-iron-soft">
@@ -112,10 +130,10 @@ export function SpeakOrType({ purpose, hint, tone, draftKey, exercises, onText, 
               </p>
             </div>
           ) : (
-            <form className="flex items-end" onSubmit={(e) => { e.preventDefault(); void understand(text); }}>
+            <form className="flex items-center" onSubmit={(e) => { e.preventDefault(); void understand(text); }}>
               <textarea
                 ref={box}
-                rows={2}
+                rows={text.length > 34 ? 2 : 1}
                 value={text}
                 disabled={!ready}
                 maxLength={600}
@@ -124,29 +142,27 @@ export function SpeakOrType({ purpose, hint, tone, draftKey, exercises, onText, 
                 placeholder={hint}
                 onChange={(e) => { setSaved(e.target.value || null); setProblem(null); }}
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void understand(text); } }}
-                className="min-h-18 min-w-0 flex-1 resize-none bg-transparent px-3 py-2 text-body placeholder:text-iron-soft focus:outline-none"
+                className="block min-h-13 min-w-0 flex-1 resize-none bg-transparent px-3.5 py-3.5 text-body placeholder:text-iron-soft focus:outline-none"
               />
               {text.trim() && (
-                <Button type="submit" size="icon" className="m-1.5" aria-label="Use these words"><ArrowUpIcon className="size-6" /></Button>
+                <Button type="submit" size="icon" className="mr-0.5 rounded-corner" aria-label="Use these words"><ArrowUpIcon className="size-6" /></Button>
               )}
             </form>
           )}
         </div>
-        <button
-          type="button"
-          onClick={() => { if (live) return mic.stop(); setProblem(null); void mic.start(); }}
-          disabled={busy}
-          aria-label={live ? "Stop listening" : "Speak"}
-          aria-pressed={live}
-          className={cn(
-            "relative grid size-19 shrink-0 place-items-center rounded-full text-on-colour ring-4 ring-inset ring-on-colour/35 transition-colors active:scale-95 disabled:opacity-70",
-            live ? "bg-live" : colour,
-          )}
-        >
-          {live && <span aria-hidden className="ring-live absolute inset-0 rounded-full bg-live" />}
-          {live ? <SquareIcon className="relative size-7 fill-current" /> : busy ? <LoaderCircleIcon className="size-8 animate-spin" /> : <MicIcon className="size-8" />}
-        </button>
+        {!inBar && button}
       </div>
-    </div>
+    </>
+  );
+  if (!inBar) return <div>{body}</div>;
+  return (
+    <>
+      {/* Room, so the last thing on the page is never hidden behind the box. */}
+      <div aria-hidden className="h-26" />
+      <div className="fixed inset-x-0 bottom-[calc(var(--nav-height)+env(safe-area-inset-bottom))] z-10 border-t bg-mat pt-3 pb-11">
+        <div className="mx-auto max-w-page px-edge">{body}</div>
+      </div>
+      <InBar>{button}</InBar>
+    </>
   );
 }

@@ -4,10 +4,12 @@
 import { CameraIcon, CheckIcon, ImageIcon, PlusIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useCallback, useRef, useState, useTransition } from "react";
 import { z } from "zod";
 import { deleteMeal, saveMeal } from "@/app/actions";
+import { InBar, MicButton } from "@/components/app/mic-button";
 import { SpeakOrType } from "@/components/app/speak-or-type";
+import { useSpeakNow } from "@/components/app/use-speak-now";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { Sheet } from "@/components/ui/sheet";
@@ -52,6 +54,8 @@ export function MealForm({ userId, kindNow, meal, photoUrl, backTo, repeat, sugg
   const camera = useRef<HTMLInputElement>(null);
   const gallery = useRef<HTMLInputElement>(null);
   const router = useRouter();
+  const { speakNow, ask, done } = useSpeakNow();
+  const onListening = useCallback(() => { setSaved(null); done(); }, [done]);
 
   const draft = stored ?? start ?? fresh;
   const change = (part: Partial<MealDraft>) => {
@@ -143,7 +147,7 @@ export function MealForm({ userId, kindNow, meal, photoUrl, backTo, repeat, sugg
 
   if (!ready) return <div role="status" className="mat text-title font-bold text-iron-soft">Opening</div>;
 
-  if (saved)
+  if (saved && !speakNow)
     return (
       <section className="mat py-8">
         <span className="grid size-19 place-items-center rounded-full bg-food text-on-colour ring-4 ring-inset ring-on-colour/35"><CheckIcon className="size-9" /></span>
@@ -152,6 +156,7 @@ export function MealForm({ userId, kindNow, meal, photoUrl, backTo, repeat, sugg
         {problem && <Notice className="mt-3">{problem}</Notice>}
         {saved.undo && <Button variant="line" wide className="mt-2" disabled={busy} onClick={() => undo(saved.undo!)}>{busy ? "Removing" : "Undo"}</Button>}
         <Button variant="quiet" wide className="mt-2" onClick={() => { setProblem(null); setSaved(null); }}>Log another meal</Button>
+        <InBar><MicButton label="Say a meal" onClick={() => { setProblem(null); ask(); }} /></InBar>
       </section>
     );
 
@@ -165,10 +170,6 @@ export function MealForm({ userId, kindNow, meal, photoUrl, backTo, repeat, sugg
               {MEAL_LABEL[k]}
             </button>
           ))}
-        </div>
-        <div className="mt-4">
-          <SpeakOrType purpose="meal" tone="food" hint="Do roti, ek katori dal, 100 gram paneer" draftKey={`setbolo:words:meal:${meal?.id ?? "new"}:${userId}`}
-            onText={understand} manual={{ label: "Enter it by hand", go: addByHand }} />
         </div>
         <input ref={camera} type="file" accept="image/*" capture="environment" hidden aria-label="Take a photo" onChange={(e) => { void addPhoto(e.target.files?.[0]); e.target.value = ""; }} />
         <input ref={gallery} type="file" accept="image/*" hidden aria-label="Choose a photo" onChange={(e) => { void addPhoto(e.target.files?.[0]); e.target.value = ""; }} />
@@ -222,6 +223,9 @@ export function MealForm({ userId, kindNow, meal, photoUrl, backTo, repeat, sugg
           <Button variant="quiet" wide onClick={addByHand}>Add a food by hand</Button>
         </section>
       )}
+
+      <SpeakOrType inBar listenNow={speakNow} onListening={onListening} purpose="meal" hint="Do roti, ek katori dal, 100 gram paneer" draftKey={`setbolo:words:meal:${meal?.id ?? "new"}:${userId}`}
+        onText={understand} manual={{ label: "Enter it by hand", go: addByHand }} />
 
       {meal && (
         <>
