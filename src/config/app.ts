@@ -6,4 +6,6 @@ export const APP = {
   /** Recording stops by itself here. Sarvam accepts at most 30 seconds. */
   maxRecordingSeconds: 25,
   shareLinkDays: 7,
+  /** Where friends are sent from a group invite. */
+  liveLink: "https://stride-health-two.vercel.app",
 } as const;

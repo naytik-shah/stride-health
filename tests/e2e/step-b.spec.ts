@@ -56,6 +56,10 @@ test("B2 friend group: join with a code, see only names, leave", async ({ page, 
   expect(code).toMatch(/^[A-Z2-9]{8}$/);
   await page.getByText("Friends join with this code").scrollIntoViewIfNeeded();
   await shot(page, "51-group-settings");
+  const invite = new URL((await page.getByRole("link", { name: "Share invite" }).getAttribute("href"))!);
+  expect(invite.host).toBe("wa.me");
+  expect(invite.searchParams.get("text")).toContain(code);
+  expect(invite.searchParams.get("text")).toContain("https://stride-health-two.vercel.app");
   await page.goto("/today");
   await expect(page.getByText("No finished workouts yet.")).toBeVisible();
 
@@ -82,6 +86,14 @@ test("B2 friend group: join with a code, see only names, leave", async ({ page, 
   expect(html).not.toContain("Secret paneer");
   await page.getByText("Morning batch").scrollIntoViewIfNeeded();
   await shot(page, "52-group-today");
+
+  await page.goto("/friends");
+  const board = page.getByLabel("This week in your group");
+  await expect(board.getByRole("listitem")).toHaveText([/Rahul.*No streak yet.*1/, /Asha \(you\).*0/]);
+  const seen = await page.content();
+  for (const secret of ["143.25", "Secret paneer", "@example.com"]) expect(seen).not.toContain(secret);
+  await shot(page, "65-friends", true);
+  await page.goto("/today");
 
   await friend.goto("/friends");
   await friend.getByRole("button", { name: "Leave group" }).click();

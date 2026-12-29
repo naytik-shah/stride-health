@@ -1,11 +1,13 @@
 "use client";
 
+import { SendIcon } from "lucide-react";
 import { useState, useTransition } from "react";
 import { createGroup, joinGroup, leaveGroup, type Result } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
 import { Sheet } from "@/components/ui/sheet";
+import { APP } from "@/config/app";
 import { trySave } from "@/lib/client";
 import type { Group } from "@/lib/data";
 
@@ -33,6 +35,9 @@ export function GroupSettings({ group }: { group: Group | null }) {
         <p className="text-iron-soft">{rule}</p>
         <p className="mt-3 break-words">You are in <b>{group.name}</b>. Friends join with this code:</p>
         <p className="plate-number mt-1 pt-1 text-number tracking-wide select-all">{group.code}</p>
+        <Button asChild variant="lift" size="big" wide className="mt-2">
+          <a href={`https://wa.me/?text=${encodeURIComponent(`Train with me on ${APP.name}. Open ${APP.liveLink} , go to Friends and join ${group.name} with this code: ${group.code}`)}`} target="_blank" rel="noreferrer"><SendIcon aria-hidden className="size-6" />Share invite</a>
+        </Button>
         <div className="mt-2 grid grid-cols-2 gap-2">
           <Button variant="line" onClick={async () => { try { await navigator.clipboard.writeText(group.code); setCopied(true); } catch { setProblem({ at: "copy", words: "Copying is blocked here. Read the code out instead." }); } }}>{copied ? "Copied" : "Copy code"}</Button>
           <Button variant="quiet" className="text-live" onClick={() => setLeaving(true)}>Leave group</Button>
