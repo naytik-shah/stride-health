@@ -29,7 +29,7 @@ export function ReviewScreen({ userId, exercises, routines }: { userId: string; 
   if (saved)
     return (
       <>
-        <TopBar title="Saved" colour="lift" />
+        <TopBar title="Saved" />
         <section className="mat py-8" role="status">
           <span className="grid size-19 place-items-center rounded-full bg-lift text-on-colour ring-4 ring-inset ring-on-colour/35"><CheckIcon className="size-9" /></span>
           <h2 className="mt-4 text-title">{saved.title} is saved</h2>
@@ -45,7 +45,7 @@ export function ReviewScreen({ userId, exercises, routines }: { userId: string; 
   if (!draft || !done.length)
     return (
       <>
-        <TopBar title="Review" colour="lift" back="/workout" />
+        <TopBar title="Review" back="/workout" />
         <section className="mat py-8">
           <h2 className="text-title">There are no sets to save</h2>
           <p className="mb-5 text-iron-soft">Add a set first, then come back here.</p>
@@ -77,11 +77,11 @@ export function ReviewScreen({ userId, exercises, routines }: { userId: string; 
 
   return (
     <>
-      <TopBar title="Check your workout" colour="lift" back="/workout" note={`${done.length} ${done.length === 1 ? "exercise" : "exercises"}, ${sets} ${sets === 1 ? "set" : "sets"}`} />
+      <TopBar title="Check your workout" back="/workout" note={`${done.length} ${done.length === 1 ? "exercise" : "exercises"}, ${sets} ${sets === 1 ? "set" : "sets"}`} />
       <div className="mat">
         <Field label="Workout name"><Input value={draft.title} maxLength={60} onChange={(e) => setDraft({ ...draft, title: e.target.value })} /></Field>
       </div>
-      <section className="mat mt-2 divide-y">
+      <section className="mat mt-gap divide-y">
         {done.map((e) => {
           const name = exercises.find((x) => x.id === e.exerciseId)?.name ?? "Exercise";
           return (
@@ -102,12 +102,12 @@ export function ReviewScreen({ userId, exercises, routines }: { userId: string; 
         })}
       </section>
       {offerRoutine && (
-        <label className="mat mt-2 flex items-center justify-between gap-4">
+        <label className="mat mt-gap flex items-center justify-between gap-4">
           <span><b className="block">Update the {routine.name} routine too</b><span className="text-small text-iron-soft">Today was different. Off keeps the routine as it was.</span></span>
           <Switch checked={alsoRoutine} onCheckedChange={setAlsoRoutine} />
         </label>
       )}
-      <div className="mat mt-2 space-y-3">
+      <div className="mat mt-gap space-y-3">
         {problem && <Notice>{problem}</Notice>}
         {missing && <p className="font-semibold">Fill the yellow boxes to save.</p>}
         <Button variant="lift" size="big" wide disabled={busy || missing} onClick={save}>{busy ? "Saving" : "Save workout"}</Button>

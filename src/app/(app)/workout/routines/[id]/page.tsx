@@ -12,5 +12,5 @@ export default async function EditRoutine({ params }: { params: Promise<{ id: st
   const [exercises, routines] = await Promise.all([listExercises(), listRoutines()]);
   const routine = routines.find((r) => r.id === id);
   if (!routine) notFound();
-  return <><TopBar title="Edit routine" colour="lift" back="/workout" /><RoutineEditor routine={routine} exercises={exercises} /></>;
+  return <><TopBar title="Edit routine" back="/workout" /><RoutineEditor routine={routine} exercises={exercises} /></>;
 }

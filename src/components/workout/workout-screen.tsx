@@ -30,11 +30,11 @@ function StartWorkout({ routines, exercises, setDraft }: Props & { setDraft: (d:
   const names = (r: Routine) => r.exerciseIds.map((id) => exercises.find((e) => e.id === id)?.name).filter(Boolean).join(", ");
   return (
     <>
-      <TopBar title="Workout" colour="lift" />
+      <TopBar title="Workout" />
       <div className="mat">
         <Button variant="lift" size="big" wide onClick={() => setDraft(newDraft(crypto.randomUUID(), new Date()))}>Start empty workout</Button>
       </div>
-      <section className="mat mt-2">
+      <section className="mat mt-gap">
         <h2 className="text-title">Your routines</h2>
         {routines.length === 0 && <p className="mt-1 text-iron-soft">A routine is a list of exercises you repeat, like Leg day. Make one, then start it with one tap.</p>}
         <ul className="mt-1 divide-y">
@@ -89,7 +89,7 @@ function ActiveWorkout({ userId, zone, today, exercises: given, last, ideas, dra
 
   return (
     <>
-      <TopBar title={draft.title} colour="lift" note={`Started ${friendlyClock(clockOf(draft.startedAt, zone))}`} />
+      <TopBar title={draft.title} note={`Started ${friendlyClock(clockOf(draft.startedAt, zone))}`} />
 
       {entry && exercise ? (
         <section className="mat pt-3" aria-label="Current exercise">
@@ -145,7 +145,7 @@ function ActiveWorkout({ userId, zone, today, exercises: given, last, ideas, dra
         </section>
       )}
 
-      {draft.exercises.length > 0 && <section className="mat mt-2" aria-label="All exercises">
+      {draft.exercises.length > 0 && <section className="mat mt-gap" aria-label="All exercises">
           <ul className="-mt-2 mb-3 divide-y">
             {draft.exercises.map((e, i) => {
               const name = exercises.find((x) => x.id === e.exerciseId)?.name ?? "Exercise";

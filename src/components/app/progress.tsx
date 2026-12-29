@@ -23,7 +23,7 @@ const ICONS = [DumbbellIcon, CalendarCheckIcon, AwardIcon, FlameIcon, TrophyIcon
 
 export function Badges({ list }: { list: Badge[] }) {
   return (
-    <section className="mat mt-2" aria-label="Badges">
+    <section className="mat mt-gap" aria-label="Badges">
       <h2 className="text-title">Badges</h2>
       <ul className="mt-1 divide-y">
         {list.map((b, i) => {

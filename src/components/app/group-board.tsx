@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 /** Who trained most this week. Only names and counts. */
 export function GroupBoard({ name, friends }: { name: string; friends: Friend[] }) {
   return (
-    <section className="mat mt-2" aria-label="This week in your group">
+    <section className="mat mt-gap" aria-label="This week in your group">
       <h2 className="text-title break-words">{name}</h2>
       <p className="text-iron-soft">Workouts this week. A streak is {WEEK_GOAL} workouts a week, week after week.</p>
       <ol className="mt-1 divide-y">

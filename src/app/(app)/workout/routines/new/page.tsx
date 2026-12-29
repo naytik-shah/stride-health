@@ -7,5 +7,5 @@ export const metadata: Metadata = { title: "New routine" };
 
 export default async function NewRoutine() {
   await requireUser();
-  return <><TopBar title="New routine" colour="lift" back="/workout" /><RoutineEditor routine={null} exercises={await listExercises()} /></>;
+  return <><TopBar title="New routine" back="/workout" /><RoutineEditor routine={null} exercises={await listExercises()} /></>;
 }

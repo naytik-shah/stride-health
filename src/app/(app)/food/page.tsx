@@ -11,7 +11,7 @@ export default async function FoodPage() {
   const [{ clock }, repeat] = await Promise.all([today(), mealsToRepeat()]);
   return (
     <>
-      <TopBar title="Log a meal" colour="food" />
+      <TopBar title="Log a meal" />
       <MealForm suggest={process.env.PHOTO_SUGGESTIONS === "on"} userId={user.id} kindNow={mealKindAt(clock)} repeat={repeat} />
     </>
   );

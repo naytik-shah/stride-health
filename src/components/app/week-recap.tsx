@@ -11,7 +11,7 @@ export function WeekRecap({ recap }: { recap: Recap }) {
     { label: "Workouts done", value: String(now.workouts), note: !before.workouts ? null : now.workouts > before.workouts ? change(now.workouts, before.workouts) : `${before.workouts} last week` },
   ];
   return (
-    <section className="mat mt-2" aria-label="This week">
+    <section className="mat mt-gap" aria-label="This week">
       <h2 className="text-title">This week</h2>
       <p className="text-iron-soft">{shortDay(recap.from)} to {shortDay(recap.to)}</p>
       {nothing ? <p className="mt-2 text-iron-soft">Your averages show here after you log a meal or a workout.</p> : (

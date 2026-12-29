@@ -41,7 +41,7 @@ export function RoutineEditor({ routine, exercises: given }: { routine: Routine 
   return (
     <>
       <div className="mat"><Field label="Routine name"><Input value={name} maxLength={60} placeholder="Leg day" onChange={(e) => setName(e.target.value)} /></Field></div>
-      <section className="mat mt-2">
+      <section className="mat mt-gap">
         <h2 className="text-title">Exercises, in order</h2>
         {!ids.length && <p className="mt-1 text-iron-soft">Add the exercises you do on this day. Last time’s weights fill in by themselves.</p>}
         <ol className="mt-1 divide-y">
@@ -59,7 +59,7 @@ export function RoutineEditor({ routine, exercises: given }: { routine: Routine 
         </ol>
         <Button variant="line" wide className="mt-3" onClick={() => setPicking(true)}><PlusIcon className="size-5" />Add exercise</Button>
       </section>
-      <div className="mat mt-2 space-y-2">
+      <div className="mat mt-gap space-y-2">
         {problem && <Notice>{problem}</Notice>}
         <Button variant="lift" size="big" wide disabled={busy} onClick={() => run(() => saveRoutine({ id, name, exerciseIds: ids }))}>{busy ? "Saving" : "Save routine"}</Button>
         {routine && <Button variant="quiet" wide className="text-live" onClick={() => setDeleting(true)}>Delete routine</Button>}

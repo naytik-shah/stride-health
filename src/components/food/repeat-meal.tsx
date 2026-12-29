@@ -30,7 +30,7 @@ export function RepeatMeal({ kind, repeat, busy, problem, onPick }: {
     </li>
   );
   return (
-    <section className="mat mt-2">
+    <section className="mat mt-gap">
       <h2 className="text-title">Eat it again</h2>
       <p className="text-iron-soft">One tap saves it as {label}.</p>
       {problem && <Notice className="mt-3">{problem}</Notice>}

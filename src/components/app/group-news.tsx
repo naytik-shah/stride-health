@@ -5,7 +5,7 @@ import { clockOf, dayName, dayOf, friendlyClock } from "@/lib/logic/time";
 /** Only a name, a workout name and a time. Weights, meals and photos are never part of this. */
 export function GroupNews({ name, news, zone, day, more = false }: { name: string; news: GroupEvent[]; zone: string; day: string; more?: boolean }) {
   return (
-    <section className="mat mt-2">
+    <section className="mat mt-gap">
       <h2 className="text-title break-words">{name}</h2>
       {news.length ? (
         <ul className="mt-1">

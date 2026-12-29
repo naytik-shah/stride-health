@@ -9,10 +9,10 @@ export function readNumber(text: string): number | null {
   return text.trim() && Number.isFinite(n) && n >= 0 ? n : null;
 }
 
-/** A number the user can type over. Shows yellow when a number is missing. */
-export function NumberBox({ value, onChange, label, whole = false, needed = false, className, onFocus, ...props }:
+/** A number the user can type over. Shows yellow when a number is missing. `bare` hides the frame until it is tapped. */
+export function NumberBox({ value, onChange, label, whole = false, needed = false, bare = false, className, onFocus, ...props }:
   Omit<React.ComponentProps<"input">, "value" | "onChange"> & {
-    value: number | null; onChange: (value: number | null) => void; label: string; whole?: boolean; needed?: boolean;
+    value: number | null; onChange: (value: number | null) => void; label: string; whole?: boolean; needed?: boolean; bare?: boolean;
   }) {
   const [text, setText] = React.useState<string | null>(null); // only while typing
   const shown = text ?? (value === null ? "" : String(value));
@@ -34,8 +34,9 @@ export function NumberBox({ value, onChange, label, whole = false, needed = fals
         onChange(readNumber(next));
       }}
       className={cn(
-        "plate-number min-h-tap min-w-0 rounded-corner border-2 border-line bg-mat text-center text-title text-iron focus:border-iron focus:outline-none",
-        "aria-invalid:border-iron aria-invalid:bg-flag aria-invalid:placeholder:text-iron",
+        "plate-number min-w-0 rounded-corner border-2 text-center text-title text-iron focus:border-lift focus:bg-mat focus:outline-3 focus:outline-now",
+        bare ? "min-h-tap border-transparent bg-transparent" : "min-h-14 border-lift bg-mat",
+        "aria-invalid:border-lift aria-invalid:bg-flag aria-invalid:placeholder:text-iron",
         className,
       )}
       {...props}

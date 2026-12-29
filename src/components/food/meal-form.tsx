@@ -193,7 +193,7 @@ export function MealForm({ userId, kindNow, meal, photoUrl, backTo, repeat, sugg
       {!hasSomething && repeat && <RepeatMeal kind={kind} repeat={repeat} busy={busy} problem={problem} onPick={again} />}
 
       {(hasSomething || meal) && (
-        <section className="mat mt-2">
+        <section className="mat mt-gap">
           {items.length > 0 ? (
             <>
               <h2 className="text-title">{numbersLine(sum)}</h2>
@@ -218,14 +218,14 @@ export function MealForm({ userId, kindNow, meal, photoUrl, backTo, repeat, sugg
         </section>
       )}
       {!hasSomething && !meal && (
-        <section className="mat mt-2">
+        <section className="mat mt-gap">
           <Button variant="quiet" wide onClick={addByHand}>Add a food by hand</Button>
         </section>
       )}
 
       {meal && (
         <>
-          <section className="mat mt-2"><Button variant="quiet" wide className="text-live" onClick={() => setDeleting(true)}>Delete this meal</Button></section>
+          <section className="mat mt-gap"><Button variant="quiet" wide className="text-live" onClick={() => setDeleting(true)}>Delete this meal</Button></section>
           <Sheet open={deleting} onClose={() => setDeleting(false)} title="Delete this meal?" description="Its photo is deleted too. This cannot be undone.">
             <div className="grid gap-2">
               <Button variant="danger" size="big" disabled={busy} onClick={() => startSaving(async () => {

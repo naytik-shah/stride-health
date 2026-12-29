@@ -45,11 +45,11 @@ export default async function TodayPage() {
         <h2 className="text-title">Meals</h2>
         {view.meals.length ? <MealList view={view} zone={now.zone} edit /> : <p className="mt-1 text-iron-soft">Nothing yet. Log a meal by speaking, typing or taking a photo.</p>}
       </section>
-      <section className="mat mt-2">
+      <section className="mat mt-gap">
         <h2 className="text-title">Workout</h2>
         {view.workouts.length ? <WorkoutList view={view} zone={now.zone} /> : <p className="mt-1 text-iron-soft">Nothing yet. Your sets show here after you complete a session.</p>}
       </section>
-      <section className="mat mt-2">
+      <section className="mat mt-gap">
         <SendToTrainer day={now.day} trainer={profile.trainer_name} empty={empty} />
         {!empty && <ListenToday />}
       </section>
@@ -63,7 +63,7 @@ function Protein({ profile, eaten, uncounted }: { profile: Profile; eaten: Total
   const had = Math.round(eaten.protein);
   const big = result ? (result.left > 0 ? result.left : had) : had;
   return (
-    <section className="mat mt-2 pt-2 pb-5" aria-label="Protein today">
+    <section className="mat mt-gap pt-2 pb-5" aria-label="Protein today">
       <p className="flex items-end gap-3">
         <span className="plate-number -ml-1 pt-3 text-giant">{big}</span>
         <span className="pb-0.5 text-title font-bold">g protein<br />{result ? (result.left > 0 ? "left today" : "eaten, goal reached") : "eaten today"}</span>

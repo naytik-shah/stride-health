@@ -16,7 +16,7 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
   return (
     <>
       <TopBar title="History" />
-      <section className="mat mt-2">
+      <section className="mat mt-gap">
         <MonthGrid month={month} marks={marks} today={day} />
         {Object.keys(marks).length === 0 && <p className="mt-3 text-iron-soft">Nothing logged this month yet. Log a set or a meal and the day gets a mark here.</p>}
       </section>

@@ -16,7 +16,7 @@ export default async function FriendsPage() {
       <TopBar title="Friends" />
       {group && <GroupBoard name={group.name} friends={friends} />}
       {group && <GroupNews name="Latest workouts" news={news} zone={now.zone} day={now.day} />}
-      <section className="mat mt-2">
+      <section className="mat mt-gap">
         <h2 className="text-title">{group ? "Invite friends" : "Train with friends"}</h2>
         <GroupSettings group={group} />
       </section>

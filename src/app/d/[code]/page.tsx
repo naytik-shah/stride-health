@@ -30,11 +30,11 @@ export default async function SharedDayPage({ params }: { params: Promise<{ code
           </p>
         )}
       </header>
-      <section className="mat mt-2">
+      <section className="mat mt-gap">
         <h2 className="text-title">Workout</h2>
         {shared.workouts.length ? <WorkoutList view={shared} zone={shared.zone} /> : <p className="mt-1 text-iron-soft">No workout logged on this day.</p>}
       </section>
-      <section className="mat mt-2">
+      <section className="mat mt-gap">
         <h2 className="text-title">Meals</h2>
         {shared.meals.length ? <MealList view={shared} zone={shared.zone} bigPhotos /> : <p className="mt-1 text-iron-soft">No meals logged on this day.</p>}
       </section>
